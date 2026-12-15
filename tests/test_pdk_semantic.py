@@ -60,6 +60,17 @@ def test_gf180_pack_reproduces_the_consolidated_numbers():
     assert p.length_rule("pmos") == 500
 
 
+def test_sky130_gate_contact_uses_directional_and_pdiff_clearances():
+    """SKY130 gates need licon.8a's directional enclosure and 235 nm to P-diff."""
+    p = semantic.get_pack("sky130_1v8")
+    assert p.nm("cut_to_poly") == 50
+    assert p.nm("cut_to_poly_directional") == 80
+    assert p.nm("poly_over_cut") == 165
+    assert p.nm("gate_cut_to_active") == 190
+    assert p.nm("gate_cut_to_active_pdiff") == 235
+    assert p.nm("gate_clear_active") == 320
+
+
 @needs_decks
 def test_every_rule_value_carries_provenance():
     for pdk in ("gf180mcu_5v", "sky130_1v8"):

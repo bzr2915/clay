@@ -1,0 +1,114 @@
+{
+  "schema": "clay.comparator-physical-signoff-progress.v1",
+  "date": "2026-12-15",
+  "sample": "sky130_jku_sar_adc1_adc_comp_latch",
+  "pdk": "sky130_1v8",
+  "official_drc": {
+    "tool": "Magic 8.3, sky130A.magicrc, drc(full)",
+    "baseline_pre_fix_no_guard": {
+      "status": "FAIL",
+      "violations": 1073,
+      "by_category": {
+        "nwell.4": 1,
+        "licon.8a": 680,
+        "licon.9+psdm.5a": 292,
+        "LU.2": 48,
+        "LU.3": 50,
+        "varac.5": 2
+      }
+    },
+    "pre_fix_guard_ring_full": {
+      "status": "FAIL",
+      "violations": 874,
+      "remaining": {
+        "licon.8a": 680,
+        "licon.9+psdm.5a": 192,
+        "varac.5": 2
+      }
+    },
+    "directional_gate_fix_only": {
+      "status": "FAIL",
+      "violations": 99,
+      "remaining": {
+        "nwell.4": 1,
+        "LU.2": 48,
+        "LU.3": 50
+      }
+    },
+    "directional_gate_fix_plus_full_guard": {
+      "status": "PASS",
+      "violations": 0,
+      "area_um2": 514.052625,
+      "gds_sha256": "2b0b80adc6121f930578207c1a9dc714b25f0e4666ba79bbc58f874cdd20639d",
+      "local_checks": 55,
+      "guard_ring": {
+        "ptap_cuts": 188,
+        "ntap_cuts": 11
+      }
+    },
+    "routing_aware_guarded": {
+      "status": "PASS",
+      "violations": 0,
+      "area_um2": 623.55145,
+      "relations": [
+        "comparator_guided_v1",
+        "routing_channel:reserve_3_tracks",
+        "signal_flow:left_to_right",
+        "guard_ring:full"
+      ],
+      "gds_sha256": "1ea8b449258b4d959862eb05630a696947630753672635c52f8ec71cea12afc2"
+    }
+  },
+  "routing": {
+    "status": "NOT_CONVERGED",
+    "adapter": "clay.learning.routed_layout",
+    "adapter_landing_size_nm": 320,
+    "earlier_trials_landing_size_nm": 290,
+    "prepared_jku_net_count": 27,
+    "prepared_jku_pin_count": 193,
+    "delivered_gds": false,
+    "trials": [
+      {
+        "input": "directional_gate_fix_plus_full_guard",
+        "engine": "GridlessEngine native",
+        "settings": "no automatic rings; no forced trunk tiers; 600 s",
+        "result": "watchdog after 16/27 nets connected in negotiation round 1"
+      },
+      {
+        "input": "directional_gate_fix_plus_full_guard",
+        "engine": "PathFinderEngine native",
+        "settings": "100 iterations; no forced trunk tiers",
+        "result": "all 27 nets have a route, but search reports 109 shorts; independent audit reports 15 open nets and a merged short component"
+      },
+      {
+        "input": "routing_aware_guarded",
+        "landing_size_nm": 320,
+        "engine": "GridlessEngine native",
+        "settings": "no automatic rings; no forced trunk tiers; 600 s; 5M/64M expansions",
+        "result": "watchdog in negotiation round 4: 25/27 nets committed and 22/27 connected"
+      },
+      {
+        "input": "routing_aware_guarded",
+        "landing_size_nm": 320,
+        "engine": "GridlessEngine native",
+        "settings": "no automatic rings; no forced trunk tiers; 1200 s; 10M/128M expansions; 40 rounds",
+        "result": "watchdog in negotiation round 5: 23/27 nets committed and 22/27 connected"
+      },
+      {
+        "input": "routing_aware_guarded",
+        "engine": "PathFinderEngine native",
+        "settings": "100 iterations; no forced trunk tiers",
+        "result": "all 27 nets have a route, but search reports 134 shorts; independent audit reports 9 open nets and a merged short component",
+        "landing_size_nm": 290
+      }
+    ]
+  },
+  "lvs": {
+    "status": "BLOCKED_BY_ROUTING",
+    "toolchain": "Magic extraction + Netgen 1.5 with sky130A setup",
+    "pre_route_expected_failure": true,
+    "post_route": "NOT_RUN",
+    "reference_note": "Learning layouts expand MOS m and nf into physical fingers for comparison with extracted artwork."
+  },
+  "scope": "Official DRC closes for placement and access infrastructure. Full routed connectivity/LVS remains open."
+}

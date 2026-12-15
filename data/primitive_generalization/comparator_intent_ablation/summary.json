@@ -1,0 +1,2876 @@
+{
+  "schema": "clay.comparator-intent-ablation.v1",
+  "generated_utc": "2026-12-14T11:28:13.240005+00:00",
+  "sample": {
+    "id": "sky130_jku_sar_adc1_adc_comp_latch",
+    "pdk": "sky130_1v8"
+  },
+  "inputs": {
+    "contract": "data/primitive_generalization/comparator/contract.json",
+    "contract_sha256": "68ed4224c726cb06659056db4c5936291cb08be37cc18c6c6f077b11526336f0",
+    "library": "data/primitive_generalization/comparator/library.json",
+    "library_sha256": "0ad2439fc01d2e5e0ba3e83d9954765c73effe92d6472b98d5c03414de1c827b"
+  },
+  "settings": {
+    "objective": "area",
+    "search_symmetry": false,
+    "quick_seconds": 5.0,
+    "final_seconds": 15.0,
+    "workers": 4
+  },
+  "scope": {
+    "generation": "placement only",
+    "reference_read_during_generation": false,
+    "routing": "NOT_RUN",
+    "official_drc": "NOT_RUN",
+    "lvs": "NOT_RUN",
+    "pex": "NOT_RUN",
+    "electrical_simulation": "NOT_RUN"
+  },
+  "cases": [
+    {
+      "id": "baseline",
+      "status": "PASS",
+      "description": "Learned comparator library, no relation overrides.",
+      "relation_overrides": {},
+      "seconds": null,
+      "resumed": true,
+      "generation": {
+        "area_nm2": 375304800,
+        "material_bbox_nm": [
+          0,
+          0,
+          11960,
+          31380
+        ],
+        "candidate": {
+          "fold_target": null,
+          "axis": "vertical"
+        },
+        "solver_status": "OPTIMAL",
+        "solver_lower_bound_nm2": 375304800.0,
+        "determinism": "canonical",
+        "verification_passed": true,
+        "verification_check_count": 50,
+        "verification_failed": [],
+        "verification_scope": "local DRC subset of the pack rules + label-based device LVS after parallel reduction; unrouted placement: inter-device connectivity, full DRC, density, antenna and PEX are out of scope",
+        "chains": {
+          "schema": "clay.diffusion-chains.v1",
+          "chains": 15,
+          "fingers": 86,
+          "shared_segments": 71,
+          "mirror_pairs": 3,
+          "self_symmetric": 7,
+          "max_fingers": 12,
+          "dummy_fingers": 12,
+          "outer_edge_dummies": 12,
+          "interior_dummies": 0,
+          "orphan_dummy_chains": 0
+        },
+        "placement_pairs": 4,
+        "centred_blocks": 7,
+        "soft_centred_blocks": 2,
+        "orientation_combinations": 12288,
+        "guard_ring": null,
+        "coordinator_proven_optimal_in_scope": false,
+        "coordinator_open": [
+          "option 0: candidate {'fold_target': 800, 'axis': 'horizontal'} open"
+        ],
+        "width_um": 11.96,
+        "height_um": 31.38
+      },
+      "measurements": {
+        "gds": "data\\primitive_generalization\\comparator_intent_ablation\\artefacts\\baseline\\layout.gds",
+        "gds_sha256": "5c4d267c64ddba930aa700b9c7b247c77f40f40590081c03f9dc72214bc7b12a",
+        "gds_bytes": 116068,
+        "signal_hop": {
+          "metric": "terminal-label-bbox-hpwl",
+          "scope": "placement proxy only; not wire length, routing success, or congestion",
+          "max_local_fanout": 6,
+          "local_signal_nets": 17,
+          "local_signal_nets_with_two_anchors": 11,
+          "local_anchor_coverage": 0.6470588235294118,
+          "missing_local_anchor_nets": [
+            "x2/x1/net1",
+            "x2/x1/net2",
+            "x2/x2/net1",
+            "x2/x2/net2",
+            "x3/net1",
+            "x3/net2"
+          ],
+          "local_signal_hpwl_nm": 190400,
+          "global_hpwl_nm": 307195,
+          "nets": [
+            {
+              "net": "VDD",
+              "terminal_occurrences": 50,
+              "label_points": 18,
+              "label_bbox_hpwl_nm": 12650,
+              "class": "global"
+            },
+            {
+              "net": "VSS",
+              "terminal_occurrences": 56,
+              "label_points": 27,
+              "label_bbox_hpwl_nm": 41560,
+              "class": "global"
+            },
+            {
+              "net": "clk",
+              "terminal_occurrences": 2,
+              "label_points": 3,
+              "label_bbox_hpwl_nm": 6050,
+              "class": "local"
+            },
+            {
+              "net": "comp_outn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 35180,
+              "class": "global"
+            },
+            {
+              "net": "comp_outp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 35180,
+              "class": "global"
+            },
+            {
+              "net": "comp_trig",
+              "terminal_occurrences": 4,
+              "label_points": 4,
+              "label_bbox_hpwl_nm": 34960,
+              "class": "local"
+            },
+            {
+              "net": "inn",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 2000,
+              "class": "local"
+            },
+            {
+              "net": "inp",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 2000,
+              "class": "local"
+            },
+            {
+              "net": "latch_q",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 33210,
+              "class": "global"
+            },
+            {
+              "net": "latch_qn",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 33210,
+              "class": "global"
+            },
+            {
+              "net": "net1",
+              "terminal_occurrences": 6,
+              "label_points": 7,
+              "label_bbox_hpwl_nm": 10650,
+              "class": "local"
+            },
+            {
+              "net": "net2",
+              "terminal_occurrences": 9,
+              "label_points": 22,
+              "label_bbox_hpwl_nm": 15485,
+              "class": "global"
+            },
+            {
+              "net": "x1/bn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 37125,
+              "class": "global"
+            },
+            {
+              "net": "x1/bp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 37125,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net1",
+              "terminal_occurrences": 11,
+              "label_points": 14,
+              "label_bbox_hpwl_nm": 26470,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net2",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/in_stage_net3",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/on",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 33180,
+              "class": "local"
+            },
+            {
+              "net": "x1/op",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 33180,
+              "class": "local"
+            },
+            {
+              "net": "x1/x1/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 31190,
+              "class": "local"
+            },
+            {
+              "net": "x1/x2/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 31190,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            }
+          ]
+        }
+      },
+      "delta_from_baseline_pct": {
+        "area": 0.0,
+        "local_signal_hpwl": 0.0
+      }
+    },
+    {
+      "id": "matching",
+      "status": "PASS",
+      "description": "Common-centroid differential fingers and tight symmetric-pair proximity.",
+      "relation_overrides": {
+        "diff_pair_pattern": {
+          "decision": "common_centroid"
+        },
+        "mirror_pair_proximity": {
+          "decision": "tight",
+          "margin_active_spaces": 4.0
+        }
+      },
+      "seconds": null,
+      "resumed": true,
+      "generation": {
+        "area_nm2": 941914400,
+        "material_bbox_nm": [
+          0,
+          0,
+          25760,
+          36565
+        ],
+        "candidate": {
+          "fold_target": null,
+          "axis": "vertical"
+        },
+        "solver_status": "FEASIBLE",
+        "solver_lower_bound_nm2": 223866900.0,
+        "determinism": "single_thread",
+        "verification_passed": true,
+        "verification_check_count": 50,
+        "verification_failed": [],
+        "verification_scope": "local DRC subset of the pack rules + label-based device LVS after parallel reduction; unrouted placement: inter-device connectivity, full DRC, density, antenna and PEX are out of scope",
+        "chains": {
+          "schema": "clay.diffusion-chains.v1",
+          "chains": 15,
+          "fingers": 86,
+          "shared_segments": 71,
+          "mirror_pairs": 3,
+          "self_symmetric": 7,
+          "max_fingers": 12,
+          "dummy_fingers": 12,
+          "outer_edge_dummies": 12,
+          "interior_dummies": 0,
+          "orphan_dummy_chains": 0
+        },
+        "placement_pairs": 4,
+        "centred_blocks": 7,
+        "soft_centred_blocks": 2,
+        "orientation_combinations": 12288,
+        "guard_ring": null,
+        "coordinator_proven_optimal_in_scope": false,
+        "coordinator_open": [
+          "option 0: candidate {'fold_target': None, 'axis': 'vertical'} open",
+          "option 0: candidate {'fold_target': None, 'axis': 'horizontal'} open",
+          "option 0: candidate {'fold_target': 800, 'axis': 'vertical'} open",
+          "option 0: candidate {'fold_target': 800, 'axis': 'horizontal'} open",
+          "option 0: candidate {'fold_target': 400, 'axis': 'vertical'} open",
+          "option 0: candidate {'fold_target': 400, 'axis': 'horizontal'} open"
+        ],
+        "width_um": 25.76,
+        "height_um": 36.565
+      },
+      "measurements": {
+        "gds": "data\\primitive_generalization\\comparator_intent_ablation\\artefacts\\matching\\layout.gds",
+        "gds_sha256": "1cb7d7a3cf7bba516ec5c483e4790e98c0944134de0f8f1ad8c41fdd83e7b578",
+        "gds_bytes": 116228,
+        "signal_hop": {
+          "metric": "terminal-label-bbox-hpwl",
+          "scope": "placement proxy only; not wire length, routing success, or congestion",
+          "max_local_fanout": 6,
+          "local_signal_nets": 17,
+          "local_signal_nets_with_two_anchors": 11,
+          "local_anchor_coverage": 0.6470588235294118,
+          "missing_local_anchor_nets": [
+            "x2/x1/net1",
+            "x2/x1/net2",
+            "x2/x2/net1",
+            "x2/x2/net2",
+            "x3/net1",
+            "x3/net2"
+          ],
+          "local_signal_hpwl_nm": 183575,
+          "global_hpwl_nm": 209785,
+          "nets": [
+            {
+              "net": "VDD",
+              "terminal_occurrences": 50,
+              "label_points": 18,
+              "label_bbox_hpwl_nm": 26870,
+              "class": "global"
+            },
+            {
+              "net": "VSS",
+              "terminal_occurrences": 56,
+              "label_points": 27,
+              "label_bbox_hpwl_nm": 57530,
+              "class": "global"
+            },
+            {
+              "net": "clk",
+              "terminal_occurrences": 2,
+              "label_points": 3,
+              "label_bbox_hpwl_nm": 25585,
+              "class": "local"
+            },
+            {
+              "net": "comp_outn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 9895,
+              "class": "global"
+            },
+            {
+              "net": "comp_outp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 9895,
+              "class": "global"
+            },
+            {
+              "net": "comp_trig",
+              "terminal_occurrences": 4,
+              "label_points": 4,
+              "label_bbox_hpwl_nm": 7485,
+              "class": "local"
+            },
+            {
+              "net": "inn",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "inp",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 4000,
+              "class": "local"
+            },
+            {
+              "net": "latch_q",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 5335,
+              "class": "global"
+            },
+            {
+              "net": "latch_qn",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 5335,
+              "class": "global"
+            },
+            {
+              "net": "net1",
+              "terminal_occurrences": 6,
+              "label_points": 7,
+              "label_bbox_hpwl_nm": 42345,
+              "class": "local"
+            },
+            {
+              "net": "net2",
+              "terminal_occurrences": 9,
+              "label_points": 22,
+              "label_bbox_hpwl_nm": 53845,
+              "class": "global"
+            },
+            {
+              "net": "x1/bn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 17125,
+              "class": "global"
+            },
+            {
+              "net": "x1/bp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 17125,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net1",
+              "terminal_occurrences": 11,
+              "label_points": 14,
+              "label_bbox_hpwl_nm": 6830,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net2",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/in_stage_net3",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/on",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 38760,
+              "class": "local"
+            },
+            {
+              "net": "x1/op",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 38760,
+              "class": "local"
+            },
+            {
+              "net": "x1/x1/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 8820,
+              "class": "local"
+            },
+            {
+              "net": "x1/x2/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 8820,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            }
+          ]
+        }
+      },
+      "delta_from_baseline_pct": {
+        "area": 150.97318233073491,
+        "local_signal_hpwl": -3.5845588235294117
+      }
+    },
+    {
+      "id": "common_centroid",
+      "status": "PASS",
+      "description": "Only reorder symmetric differential-pair dipoles for a common centroid.",
+      "relation_overrides": {
+        "diff_pair_pattern": {
+          "decision": "common_centroid"
+        }
+      },
+      "seconds": null,
+      "resumed": true,
+      "generation": {
+        "area_nm2": 375304800,
+        "material_bbox_nm": [
+          0,
+          0,
+          11960,
+          31380
+        ],
+        "candidate": {
+          "fold_target": null,
+          "axis": "vertical"
+        },
+        "solver_status": "OPTIMAL",
+        "solver_lower_bound_nm2": 375304800.0,
+        "determinism": "canonical",
+        "verification_passed": true,
+        "verification_check_count": 50,
+        "verification_failed": [],
+        "verification_scope": "local DRC subset of the pack rules + label-based device LVS after parallel reduction; unrouted placement: inter-device connectivity, full DRC, density, antenna and PEX are out of scope",
+        "chains": {
+          "schema": "clay.diffusion-chains.v1",
+          "chains": 15,
+          "fingers": 86,
+          "shared_segments": 71,
+          "mirror_pairs": 3,
+          "self_symmetric": 7,
+          "max_fingers": 12,
+          "dummy_fingers": 12,
+          "outer_edge_dummies": 12,
+          "interior_dummies": 0,
+          "orphan_dummy_chains": 0
+        },
+        "placement_pairs": 4,
+        "centred_blocks": 7,
+        "soft_centred_blocks": 2,
+        "orientation_combinations": 12288,
+        "guard_ring": null,
+        "coordinator_proven_optimal_in_scope": false,
+        "coordinator_open": [
+          "option 0: candidate {'fold_target': 800, 'axis': 'horizontal'} open"
+        ],
+        "width_um": 11.96,
+        "height_um": 31.38
+      },
+      "measurements": {
+        "gds": "data\\primitive_generalization\\comparator_intent_ablation\\artefacts\\common_centroid\\layout.gds",
+        "gds_sha256": "e2ee51560c23928ec116d1f16f472611d614585cc8ef11dbe400c1184e03e481",
+        "gds_bytes": 116068,
+        "signal_hop": {
+          "metric": "terminal-label-bbox-hpwl",
+          "scope": "placement proxy only; not wire length, routing success, or congestion",
+          "max_local_fanout": 6,
+          "local_signal_nets": 17,
+          "local_signal_nets_with_two_anchors": 11,
+          "local_anchor_coverage": 0.6470588235294118,
+          "missing_local_anchor_nets": [
+            "x2/x1/net1",
+            "x2/x1/net2",
+            "x2/x2/net1",
+            "x2/x2/net2",
+            "x3/net1",
+            "x3/net2"
+          ],
+          "local_signal_hpwl_nm": 193400,
+          "global_hpwl_nm": 307195,
+          "nets": [
+            {
+              "net": "VDD",
+              "terminal_occurrences": 50,
+              "label_points": 18,
+              "label_bbox_hpwl_nm": 12650,
+              "class": "global"
+            },
+            {
+              "net": "VSS",
+              "terminal_occurrences": 56,
+              "label_points": 27,
+              "label_bbox_hpwl_nm": 41560,
+              "class": "global"
+            },
+            {
+              "net": "clk",
+              "terminal_occurrences": 2,
+              "label_points": 3,
+              "label_bbox_hpwl_nm": 6050,
+              "class": "local"
+            },
+            {
+              "net": "comp_outn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 35180,
+              "class": "global"
+            },
+            {
+              "net": "comp_outp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 35180,
+              "class": "global"
+            },
+            {
+              "net": "comp_trig",
+              "terminal_occurrences": 4,
+              "label_points": 4,
+              "label_bbox_hpwl_nm": 34960,
+              "class": "local"
+            },
+            {
+              "net": "inn",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "inp",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 4000,
+              "class": "local"
+            },
+            {
+              "net": "latch_q",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 33210,
+              "class": "global"
+            },
+            {
+              "net": "latch_qn",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 33210,
+              "class": "global"
+            },
+            {
+              "net": "net1",
+              "terminal_occurrences": 6,
+              "label_points": 7,
+              "label_bbox_hpwl_nm": 10650,
+              "class": "local"
+            },
+            {
+              "net": "net2",
+              "terminal_occurrences": 9,
+              "label_points": 22,
+              "label_bbox_hpwl_nm": 15485,
+              "class": "global"
+            },
+            {
+              "net": "x1/bn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 37125,
+              "class": "global"
+            },
+            {
+              "net": "x1/bp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 37125,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net1",
+              "terminal_occurrences": 11,
+              "label_points": 14,
+              "label_bbox_hpwl_nm": 26470,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net2",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/in_stage_net3",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/on",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 33180,
+              "class": "local"
+            },
+            {
+              "net": "x1/op",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 33180,
+              "class": "local"
+            },
+            {
+              "net": "x1/x1/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 31190,
+              "class": "local"
+            },
+            {
+              "net": "x1/x2/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 31190,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            }
+          ]
+        }
+      },
+      "delta_from_baseline_pct": {
+        "area": 0.0,
+        "local_signal_hpwl": 1.5756302521008403
+      }
+    },
+    {
+      "id": "pair_proximity_soft",
+      "status": "PASS",
+      "description": "Only pull mirrored MOS pairs together with a soft Stage-2 objective.",
+      "relation_overrides": {
+        "mirror_pair_proximity": {
+          "decision": "soft",
+          "margin_active_spaces": 4.0
+        }
+      },
+      "seconds": null,
+      "resumed": true,
+      "generation": {
+        "area_nm2": 375304800,
+        "material_bbox_nm": [
+          0,
+          0,
+          11960,
+          31380
+        ],
+        "candidate": {
+          "fold_target": null,
+          "axis": "vertical"
+        },
+        "solver_status": "OPTIMAL",
+        "solver_lower_bound_nm2": 375304800.0,
+        "determinism": "canonical",
+        "verification_passed": true,
+        "verification_check_count": 50,
+        "verification_failed": [],
+        "verification_scope": "local DRC subset of the pack rules + label-based device LVS after parallel reduction; unrouted placement: inter-device connectivity, full DRC, density, antenna and PEX are out of scope",
+        "chains": {
+          "schema": "clay.diffusion-chains.v1",
+          "chains": 15,
+          "fingers": 86,
+          "shared_segments": 71,
+          "mirror_pairs": 3,
+          "self_symmetric": 7,
+          "max_fingers": 12,
+          "dummy_fingers": 12,
+          "outer_edge_dummies": 12,
+          "interior_dummies": 0,
+          "orphan_dummy_chains": 0
+        },
+        "placement_pairs": 4,
+        "centred_blocks": 7,
+        "soft_centred_blocks": 2,
+        "orientation_combinations": 12288,
+        "guard_ring": null,
+        "coordinator_proven_optimal_in_scope": false,
+        "coordinator_open": [
+          "option 0: candidate {'fold_target': 800, 'axis': 'horizontal'} open"
+        ],
+        "width_um": 11.96,
+        "height_um": 31.38
+      },
+      "measurements": {
+        "gds": "data\\primitive_generalization\\comparator_intent_ablation\\artefacts\\pair_proximity_soft\\layout.gds",
+        "gds_sha256": "9ff134c3ad670b2707604db961f9f917977ff950e33378a96866cc91d3696153",
+        "gds_bytes": 116068,
+        "signal_hop": {
+          "metric": "terminal-label-bbox-hpwl",
+          "scope": "placement proxy only; not wire length, routing success, or congestion",
+          "max_local_fanout": 6,
+          "local_signal_nets": 17,
+          "local_signal_nets_with_two_anchors": 11,
+          "local_anchor_coverage": 0.6470588235294118,
+          "missing_local_anchor_nets": [
+            "x2/x1/net1",
+            "x2/x1/net2",
+            "x2/x2/net1",
+            "x2/x2/net2",
+            "x3/net1",
+            "x3/net2"
+          ],
+          "local_signal_hpwl_nm": 137935,
+          "global_hpwl_nm": 156340,
+          "nets": [
+            {
+              "net": "VDD",
+              "terminal_occurrences": 50,
+              "label_points": 18,
+              "label_bbox_hpwl_nm": 12585,
+              "class": "global"
+            },
+            {
+              "net": "VSS",
+              "terminal_occurrences": 56,
+              "label_points": 27,
+              "label_bbox_hpwl_nm": 30150,
+              "class": "global"
+            },
+            {
+              "net": "clk",
+              "terminal_occurrences": 2,
+              "label_points": 3,
+              "label_bbox_hpwl_nm": 7675,
+              "class": "local"
+            },
+            {
+              "net": "comp_outn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 13720,
+              "class": "global"
+            },
+            {
+              "net": "comp_outp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 13720,
+              "class": "global"
+            },
+            {
+              "net": "comp_trig",
+              "terminal_occurrences": 4,
+              "label_points": 4,
+              "label_bbox_hpwl_nm": 10330,
+              "class": "local"
+            },
+            {
+              "net": "inn",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 2000,
+              "class": "local"
+            },
+            {
+              "net": "inp",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 2000,
+              "class": "local"
+            },
+            {
+              "net": "latch_q",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 11280,
+              "class": "global"
+            },
+            {
+              "net": "latch_qn",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 11280,
+              "class": "global"
+            },
+            {
+              "net": "net1",
+              "terminal_occurrences": 6,
+              "label_points": 7,
+              "label_bbox_hpwl_nm": 13350,
+              "class": "local"
+            },
+            {
+              "net": "net2",
+              "terminal_occurrences": 9,
+              "label_points": 22,
+              "label_bbox_hpwl_nm": 16115,
+              "class": "global"
+            },
+            {
+              "net": "x1/bn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 16295,
+              "class": "global"
+            },
+            {
+              "net": "x1/bp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 16295,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net1",
+              "terminal_occurrences": 11,
+              "label_points": 14,
+              "label_bbox_hpwl_nm": 14900,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net2",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/in_stage_net3",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/on",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 36590,
+              "class": "local"
+            },
+            {
+              "net": "x1/op",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 36590,
+              "class": "local"
+            },
+            {
+              "net": "x1/x1/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 11700,
+              "class": "local"
+            },
+            {
+              "net": "x1/x2/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 11700,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            }
+          ]
+        }
+      },
+      "delta_from_baseline_pct": {
+        "area": 0.0,
+        "local_signal_hpwl": -27.55514705882353
+      }
+    },
+    {
+      "id": "net_proximity",
+      "status": "PASS",
+      "description": "Only minimise local-net and sibling-subcircuit HPWL in Stage-2.",
+      "relation_overrides": {
+        "net_proximity": {
+          "decision": "hpwl",
+          "max_net_fanout": 6,
+          "weight": 2,
+          "subcircuit_weight": 2
+        }
+      },
+      "seconds": null,
+      "resumed": true,
+      "generation": {
+        "area_nm2": 375304800,
+        "material_bbox_nm": [
+          0,
+          0,
+          11960,
+          31380
+        ],
+        "candidate": {
+          "fold_target": null,
+          "axis": "vertical"
+        },
+        "solver_status": "OPTIMAL",
+        "solver_lower_bound_nm2": 375304800.0,
+        "determinism": "canonical",
+        "verification_passed": true,
+        "verification_check_count": 50,
+        "verification_failed": [],
+        "verification_scope": "local DRC subset of the pack rules + label-based device LVS after parallel reduction; unrouted placement: inter-device connectivity, full DRC, density, antenna and PEX are out of scope",
+        "chains": {
+          "schema": "clay.diffusion-chains.v1",
+          "chains": 15,
+          "fingers": 86,
+          "shared_segments": 71,
+          "mirror_pairs": 3,
+          "self_symmetric": 7,
+          "max_fingers": 12,
+          "dummy_fingers": 12,
+          "outer_edge_dummies": 12,
+          "interior_dummies": 0,
+          "orphan_dummy_chains": 0
+        },
+        "placement_pairs": 4,
+        "centred_blocks": 7,
+        "soft_centred_blocks": 2,
+        "orientation_combinations": 12288,
+        "guard_ring": null,
+        "coordinator_proven_optimal_in_scope": false,
+        "coordinator_open": [
+          "option 0: candidate {'fold_target': 800, 'axis': 'horizontal'} open"
+        ],
+        "width_um": 11.96,
+        "height_um": 31.38
+      },
+      "measurements": {
+        "gds": "data\\primitive_generalization\\comparator_intent_ablation\\artefacts\\net_proximity\\layout.gds",
+        "gds_sha256": "cc4b18ab490cf7ad01c0f1f510002ba8cad503e1f54b39841f86c985e165de34",
+        "gds_bytes": 116052,
+        "signal_hop": {
+          "metric": "terminal-label-bbox-hpwl",
+          "scope": "placement proxy only; not wire length, routing success, or congestion",
+          "max_local_fanout": 6,
+          "local_signal_nets": 17,
+          "local_signal_nets_with_two_anchors": 11,
+          "local_anchor_coverage": 0.6470588235294118,
+          "missing_local_anchor_nets": [
+            "x2/x1/net1",
+            "x2/x1/net2",
+            "x2/x2/net1",
+            "x2/x2/net2",
+            "x3/net1",
+            "x3/net2"
+          ],
+          "local_signal_hpwl_nm": 135250,
+          "global_hpwl_nm": 149505,
+          "nets": [
+            {
+              "net": "VDD",
+              "terminal_occurrences": 50,
+              "label_points": 18,
+              "label_bbox_hpwl_nm": 13345,
+              "class": "global"
+            },
+            {
+              "net": "VSS",
+              "terminal_occurrences": 56,
+              "label_points": 27,
+              "label_bbox_hpwl_nm": 32830,
+              "class": "global"
+            },
+            {
+              "net": "clk",
+              "terminal_occurrences": 2,
+              "label_points": 3,
+              "label_bbox_hpwl_nm": 10840,
+              "class": "local"
+            },
+            {
+              "net": "comp_outn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 12565,
+              "class": "global"
+            },
+            {
+              "net": "comp_outp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 12565,
+              "class": "global"
+            },
+            {
+              "net": "comp_trig",
+              "terminal_occurrences": 4,
+              "label_points": 4,
+              "label_bbox_hpwl_nm": 11200,
+              "class": "local"
+            },
+            {
+              "net": "inn",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 2000,
+              "class": "local"
+            },
+            {
+              "net": "inp",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 2000,
+              "class": "local"
+            },
+            {
+              "net": "latch_q",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 10125,
+              "class": "global"
+            },
+            {
+              "net": "latch_qn",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 10125,
+              "class": "global"
+            },
+            {
+              "net": "net1",
+              "terminal_occurrences": 6,
+              "label_points": 7,
+              "label_bbox_hpwl_nm": 15320,
+              "class": "local"
+            },
+            {
+              "net": "net2",
+              "terminal_occurrences": 9,
+              "label_points": 22,
+              "label_bbox_hpwl_nm": 17650,
+              "class": "global"
+            },
+            {
+              "net": "x1/bn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 12560,
+              "class": "global"
+            },
+            {
+              "net": "x1/bp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 12560,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net1",
+              "terminal_occurrences": 11,
+              "label_points": 14,
+              "label_bbox_hpwl_nm": 15180,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net2",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/in_stage_net3",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/on",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 33095,
+              "class": "local"
+            },
+            {
+              "net": "x1/op",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 33095,
+              "class": "local"
+            },
+            {
+              "net": "x1/x1/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 10850,
+              "class": "local"
+            },
+            {
+              "net": "x1/x2/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 10850,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            }
+          ]
+        }
+      },
+      "delta_from_baseline_pct": {
+        "area": 0.0,
+        "local_signal_hpwl": -28.965336134453782
+      }
+    },
+    {
+      "id": "comparator_guided",
+      "status": "PASS",
+      "description": "Candidate comparator profile: common-centroid fingers, soft pair proximity, and local-net HPWL.",
+      "relation_overrides": {
+        "diff_pair_pattern": {
+          "decision": "common_centroid"
+        },
+        "mirror_pair_proximity": {
+          "decision": "soft",
+          "margin_active_spaces": 4.0
+        },
+        "net_proximity": {
+          "decision": "hpwl",
+          "max_net_fanout": 6,
+          "weight": 2,
+          "subcircuit_weight": 2
+        }
+      },
+      "seconds": null,
+      "resumed": true,
+      "generation": {
+        "area_nm2": 375304800,
+        "material_bbox_nm": [
+          0,
+          0,
+          11960,
+          31380
+        ],
+        "candidate": {
+          "fold_target": null,
+          "axis": "vertical"
+        },
+        "solver_status": "OPTIMAL",
+        "solver_lower_bound_nm2": 375304800.0,
+        "determinism": "canonical",
+        "verification_passed": true,
+        "verification_check_count": 50,
+        "verification_failed": [],
+        "verification_scope": "local DRC subset of the pack rules + label-based device LVS after parallel reduction; unrouted placement: inter-device connectivity, full DRC, density, antenna and PEX are out of scope",
+        "chains": {
+          "schema": "clay.diffusion-chains.v1",
+          "chains": 15,
+          "fingers": 86,
+          "shared_segments": 71,
+          "mirror_pairs": 3,
+          "self_symmetric": 7,
+          "max_fingers": 12,
+          "dummy_fingers": 12,
+          "outer_edge_dummies": 12,
+          "interior_dummies": 0,
+          "orphan_dummy_chains": 0
+        },
+        "placement_pairs": 4,
+        "centred_blocks": 7,
+        "soft_centred_blocks": 2,
+        "orientation_combinations": 12288,
+        "guard_ring": null,
+        "coordinator_proven_optimal_in_scope": false,
+        "coordinator_open": [
+          "option 0: candidate {'fold_target': 800, 'axis': 'horizontal'} open"
+        ],
+        "width_um": 11.96,
+        "height_um": 31.38
+      },
+      "measurements": {
+        "gds": "data\\primitive_generalization\\comparator_intent_ablation\\artefacts\\comparator_guided\\layout.gds",
+        "gds_sha256": "e51ad04572d22084c572f7b9e8db949e9d6de6b88e7f6b1ec3693cfb33553abb",
+        "gds_bytes": 116100,
+        "signal_hop": {
+          "metric": "terminal-label-bbox-hpwl",
+          "scope": "placement proxy only; not wire length, routing success, or congestion",
+          "max_local_fanout": 6,
+          "local_signal_nets": 17,
+          "local_signal_nets_with_two_anchors": 11,
+          "local_anchor_coverage": 0.6470588235294118,
+          "missing_local_anchor_nets": [
+            "x2/x1/net1",
+            "x2/x1/net2",
+            "x2/x2/net1",
+            "x2/x2/net2",
+            "x3/net1",
+            "x3/net2"
+          ],
+          "local_signal_hpwl_nm": 130440,
+          "global_hpwl_nm": 135420,
+          "nets": [
+            {
+              "net": "VDD",
+              "terminal_occurrences": 50,
+              "label_points": 18,
+              "label_bbox_hpwl_nm": 11650,
+              "class": "global"
+            },
+            {
+              "net": "VSS",
+              "terminal_occurrences": 56,
+              "label_points": 27,
+              "label_bbox_hpwl_nm": 28380,
+              "class": "global"
+            },
+            {
+              "net": "clk",
+              "terminal_occurrences": 2,
+              "label_points": 3,
+              "label_bbox_hpwl_nm": 5410,
+              "class": "local"
+            },
+            {
+              "net": "comp_outn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 13675,
+              "class": "global"
+            },
+            {
+              "net": "comp_outp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 13675,
+              "class": "global"
+            },
+            {
+              "net": "comp_trig",
+              "terminal_occurrences": 4,
+              "label_points": 4,
+              "label_bbox_hpwl_nm": 11330,
+              "class": "local"
+            },
+            {
+              "net": "inn",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "inp",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 4000,
+              "class": "local"
+            },
+            {
+              "net": "latch_q",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 9080,
+              "class": "global"
+            },
+            {
+              "net": "latch_qn",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 9080,
+              "class": "global"
+            },
+            {
+              "net": "net1",
+              "terminal_occurrences": 6,
+              "label_points": 7,
+              "label_bbox_hpwl_nm": 10260,
+              "class": "local"
+            },
+            {
+              "net": "net2",
+              "terminal_occurrences": 9,
+              "label_points": 22,
+              "label_bbox_hpwl_nm": 13580,
+              "class": "global"
+            },
+            {
+              "net": "x1/bn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 10700,
+              "class": "global"
+            },
+            {
+              "net": "x1/bp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 10700,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net1",
+              "terminal_occurrences": 11,
+              "label_points": 14,
+              "label_bbox_hpwl_nm": 14900,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net2",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/in_stage_net3",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/on",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 36870,
+              "class": "local"
+            },
+            {
+              "net": "x1/op",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 36870,
+              "class": "local"
+            },
+            {
+              "net": "x1/x1/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 8350,
+              "class": "local"
+            },
+            {
+              "net": "x1/x2/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 8350,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            }
+          ]
+        }
+      },
+      "delta_from_baseline_pct": {
+        "area": 0.0,
+        "local_signal_hpwl": -31.491596638655462
+      }
+    },
+    {
+      "id": "contact_density",
+      "status": "PASS",
+      "description": "Fill every legal source/drain contact slot.",
+      "relation_overrides": {
+        "contact_density": {
+          "decision": "full_capacity",
+          "fill_fraction": 1.0
+        }
+      },
+      "seconds": null,
+      "resumed": true,
+      "generation": {
+        "area_nm2": 376201800,
+        "material_bbox_nm": [
+          0,
+          0,
+          11960,
+          31455
+        ],
+        "candidate": {
+          "fold_target": null,
+          "axis": "vertical"
+        },
+        "solver_status": "OPTIMAL",
+        "solver_lower_bound_nm2": 376201800.0,
+        "determinism": "canonical",
+        "verification_passed": true,
+        "verification_check_count": 50,
+        "verification_failed": [],
+        "verification_scope": "local DRC subset of the pack rules + label-based device LVS after parallel reduction; unrouted placement: inter-device connectivity, full DRC, density, antenna and PEX are out of scope",
+        "chains": {
+          "schema": "clay.diffusion-chains.v1",
+          "chains": 15,
+          "fingers": 86,
+          "shared_segments": 71,
+          "mirror_pairs": 3,
+          "self_symmetric": 7,
+          "max_fingers": 12,
+          "dummy_fingers": 12,
+          "outer_edge_dummies": 12,
+          "interior_dummies": 0,
+          "orphan_dummy_chains": 0
+        },
+        "placement_pairs": 4,
+        "centred_blocks": 7,
+        "soft_centred_blocks": 2,
+        "orientation_combinations": 12288,
+        "guard_ring": null,
+        "coordinator_proven_optimal_in_scope": false,
+        "coordinator_open": [
+          "option 0: candidate {'fold_target': 800, 'axis': 'horizontal'} open"
+        ],
+        "width_um": 11.96,
+        "height_um": 31.455
+      },
+      "measurements": {
+        "gds": "data\\primitive_generalization\\comparator_intent_ablation\\artefacts\\contact_density\\layout.gds",
+        "gds_sha256": "58cac78dc963465c201661b7e759c3be4fa9922b776a244cbc005a4fb4da04b3",
+        "gds_bytes": 138084,
+        "signal_hop": {
+          "metric": "terminal-label-bbox-hpwl",
+          "scope": "placement proxy only; not wire length, routing success, or congestion",
+          "max_local_fanout": 6,
+          "local_signal_nets": 17,
+          "local_signal_nets_with_two_anchors": 11,
+          "local_anchor_coverage": 0.6470588235294118,
+          "missing_local_anchor_nets": [
+            "x2/x1/net1",
+            "x2/x1/net2",
+            "x2/x2/net1",
+            "x2/x2/net2",
+            "x3/net1",
+            "x3/net2"
+          ],
+          "local_signal_hpwl_nm": 144750,
+          "global_hpwl_nm": 168340,
+          "nets": [
+            {
+              "net": "VDD",
+              "terminal_occurrences": 50,
+              "label_points": 18,
+              "label_bbox_hpwl_nm": 12010,
+              "class": "global"
+            },
+            {
+              "net": "VSS",
+              "terminal_occurrences": 56,
+              "label_points": 27,
+              "label_bbox_hpwl_nm": 31570,
+              "class": "global"
+            },
+            {
+              "net": "clk",
+              "terminal_occurrences": 2,
+              "label_points": 3,
+              "label_bbox_hpwl_nm": 6800,
+              "class": "local"
+            },
+            {
+              "net": "comp_outn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 14680,
+              "class": "global"
+            },
+            {
+              "net": "comp_outp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 14680,
+              "class": "global"
+            },
+            {
+              "net": "comp_trig",
+              "terminal_occurrences": 4,
+              "label_points": 4,
+              "label_bbox_hpwl_nm": 15650,
+              "class": "local"
+            },
+            {
+              "net": "inn",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 2000,
+              "class": "local"
+            },
+            {
+              "net": "inp",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 2000,
+              "class": "local"
+            },
+            {
+              "net": "latch_q",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 14575,
+              "class": "global"
+            },
+            {
+              "net": "latch_qn",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 14575,
+              "class": "global"
+            },
+            {
+              "net": "net1",
+              "terminal_occurrences": 6,
+              "label_points": 7,
+              "label_bbox_hpwl_nm": 11400,
+              "class": "local"
+            },
+            {
+              "net": "net2",
+              "terminal_occurrences": 9,
+              "label_points": 22,
+              "label_bbox_hpwl_nm": 15485,
+              "class": "global"
+            },
+            {
+              "net": "x1/bn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 17755,
+              "class": "global"
+            },
+            {
+              "net": "x1/bp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 17755,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net1",
+              "terminal_occurrences": 11,
+              "label_points": 14,
+              "label_bbox_hpwl_nm": 15255,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net2",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/in_stage_net3",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/on",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 37225,
+              "class": "local"
+            },
+            {
+              "net": "x1/op",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 37225,
+              "class": "local"
+            },
+            {
+              "net": "x1/x1/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 13225,
+              "class": "local"
+            },
+            {
+              "net": "x1/x2/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 13225,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            }
+          ]
+        }
+      },
+      "delta_from_baseline_pct": {
+        "area": 0.2390057361376673,
+        "local_signal_hpwl": -23.975840336134453
+      }
+    },
+    {
+      "id": "routing_reserve",
+      "status": "PASS",
+      "description": "Reserve one M1 track pitch between blocks and route signals left-to-right.",
+      "relation_overrides": {
+        "routing_channel": {
+          "decision": "reserve",
+          "tracks": 1.0,
+          "passive_gap_tracks": 2.0
+        },
+        "signal_flow": {
+          "decision": "left_to_right",
+          "weight": 2,
+          "hard_gap": 2
+        }
+      },
+      "seconds": null,
+      "resumed": true,
+      "generation": {
+        "area_nm2": 395756400,
+        "material_bbox_nm": [
+          0,
+          0,
+          11960,
+          33090
+        ],
+        "candidate": {
+          "fold_target": null,
+          "axis": "vertical"
+        },
+        "solver_status": "OPTIMAL",
+        "solver_lower_bound_nm2": 395756400.0,
+        "determinism": "canonical",
+        "verification_passed": true,
+        "verification_check_count": 50,
+        "verification_failed": [],
+        "verification_scope": "local DRC subset of the pack rules + label-based device LVS after parallel reduction; unrouted placement: inter-device connectivity, full DRC, density, antenna and PEX are out of scope",
+        "chains": {
+          "schema": "clay.diffusion-chains.v1",
+          "chains": 15,
+          "fingers": 86,
+          "shared_segments": 71,
+          "mirror_pairs": 3,
+          "self_symmetric": 7,
+          "max_fingers": 12,
+          "dummy_fingers": 12,
+          "outer_edge_dummies": 12,
+          "interior_dummies": 0,
+          "orphan_dummy_chains": 0
+        },
+        "placement_pairs": 4,
+        "centred_blocks": 7,
+        "soft_centred_blocks": 2,
+        "orientation_combinations": 12288,
+        "guard_ring": null,
+        "coordinator_proven_optimal_in_scope": false,
+        "coordinator_open": [
+          "option 0: candidate {'fold_target': 400, 'axis': 'horizontal'} open"
+        ],
+        "width_um": 11.96,
+        "height_um": 33.09
+      },
+      "measurements": {
+        "gds": "data\\primitive_generalization\\comparator_intent_ablation\\artefacts\\routing_reserve\\layout.gds",
+        "gds_sha256": "7896db6b05dc430fbb2641f56b161cc94ad4b10cd8bf7e316caa522119c322f2",
+        "gds_bytes": 116388,
+        "signal_hop": {
+          "metric": "terminal-label-bbox-hpwl",
+          "scope": "placement proxy only; not wire length, routing success, or congestion",
+          "max_local_fanout": 6,
+          "local_signal_nets": 17,
+          "local_signal_nets_with_two_anchors": 11,
+          "local_anchor_coverage": 0.6470588235294118,
+          "missing_local_anchor_nets": [
+            "x2/x1/net1",
+            "x2/x1/net2",
+            "x2/x2/net1",
+            "x2/x2/net2",
+            "x3/net1",
+            "x3/net2"
+          ],
+          "local_signal_hpwl_nm": 143650,
+          "global_hpwl_nm": 166700,
+          "nets": [
+            {
+              "net": "VDD",
+              "terminal_occurrences": 50,
+              "label_points": 18,
+              "label_bbox_hpwl_nm": 14010,
+              "class": "global"
+            },
+            {
+              "net": "VSS",
+              "terminal_occurrences": 56,
+              "label_points": 27,
+              "label_bbox_hpwl_nm": 32600,
+              "class": "global"
+            },
+            {
+              "net": "clk",
+              "terminal_occurrences": 2,
+              "label_points": 3,
+              "label_bbox_hpwl_nm": 8555,
+              "class": "local"
+            },
+            {
+              "net": "comp_outn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 15480,
+              "class": "global"
+            },
+            {
+              "net": "comp_outp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 15480,
+              "class": "global"
+            },
+            {
+              "net": "comp_trig",
+              "terminal_occurrences": 4,
+              "label_points": 4,
+              "label_bbox_hpwl_nm": 13610,
+              "class": "local"
+            },
+            {
+              "net": "inn",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 2000,
+              "class": "local"
+            },
+            {
+              "net": "inp",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 2000,
+              "class": "local"
+            },
+            {
+              "net": "latch_q",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 16360,
+              "class": "global"
+            },
+            {
+              "net": "latch_qn",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 16360,
+              "class": "global"
+            },
+            {
+              "net": "net1",
+              "terminal_occurrences": 6,
+              "label_points": 7,
+              "label_bbox_hpwl_nm": 13495,
+              "class": "local"
+            },
+            {
+              "net": "net2",
+              "terminal_occurrences": 9,
+              "label_points": 22,
+              "label_bbox_hpwl_nm": 15790,
+              "class": "global"
+            },
+            {
+              "net": "x1/bn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 16725,
+              "class": "global"
+            },
+            {
+              "net": "x1/bp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 16725,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net1",
+              "terminal_occurrences": 11,
+              "label_points": 14,
+              "label_bbox_hpwl_nm": 7170,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net2",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/in_stage_net3",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/on",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 36635,
+              "class": "local"
+            },
+            {
+              "net": "x1/op",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 36635,
+              "class": "local"
+            },
+            {
+              "net": "x1/x1/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 12360,
+              "class": "local"
+            },
+            {
+              "net": "x1/x2/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 12360,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            }
+          ]
+        }
+      },
+      "delta_from_baseline_pct": {
+        "area": 5.449330783938814,
+        "local_signal_hpwl": -24.553571428571427
+      }
+    },
+    {
+      "id": "guard_ring",
+      "status": "PASS",
+      "description": "Add the full cross-PDK substrate ring and in-well N-taps.",
+      "relation_overrides": {
+        "guard_ring": {
+          "decision": "full",
+          "margin_factor": 1.0,
+          "contact_pitch_factor": 2.0
+        }
+      },
+      "seconds": null,
+      "resumed": true,
+      "generation": {
+        "area_nm2": 479314500,
+        "material_bbox_nm": [
+          -1325,
+          -1040,
+          13000,
+          32420
+        ],
+        "candidate": {
+          "fold_target": null,
+          "axis": "vertical"
+        },
+        "solver_status": "OPTIMAL",
+        "solver_lower_bound_nm2": 375304800.0,
+        "determinism": "canonical",
+        "verification_passed": true,
+        "verification_check_count": 55,
+        "verification_failed": [],
+        "verification_scope": "local DRC subset of the pack rules + label-based device LVS after parallel reduction; unrouted placement: inter-device connectivity, full DRC, density, antenna and PEX are out of scope",
+        "chains": {
+          "schema": "clay.diffusion-chains.v1",
+          "chains": 15,
+          "fingers": 86,
+          "shared_segments": 71,
+          "mirror_pairs": 3,
+          "self_symmetric": 7,
+          "max_fingers": 12,
+          "dummy_fingers": 12,
+          "outer_edge_dummies": 12,
+          "interior_dummies": 0,
+          "orphan_dummy_chains": 0
+        },
+        "placement_pairs": 4,
+        "centred_blocks": 7,
+        "soft_centred_blocks": 2,
+        "orientation_combinations": 12288,
+        "guard_ring": {
+          "mode": "full",
+          "ptap_net": "VSS",
+          "ptap_ring_bbox_nm": [
+            -1325,
+            -1040,
+            13000,
+            32420
+          ],
+          "ptap_cuts": 180,
+          "ntap_net": "VDD",
+          "ntap_nets": [
+            "VDD"
+          ],
+          "ntap_strips": 1,
+          "ntap_cuts": 9,
+          "ntap_boxes_nm": [
+            [
+              -105,
+              2650,
+              305,
+              7340
+            ]
+          ]
+        },
+        "coordinator_proven_optimal_in_scope": false,
+        "coordinator_open": [
+          "option 0: candidate {'fold_target': 800, 'axis': 'horizontal'} open",
+          "option 0: candidate {'fold_target': 400, 'axis': 'horizontal'} open",
+          "solver optimizes core area before guard ring insertion"
+        ],
+        "width_um": 14.325,
+        "height_um": 33.46
+      },
+      "measurements": {
+        "gds": "data\\primitive_generalization\\comparator_intent_ablation\\artefacts\\guard_ring\\layout.gds",
+        "gds_sha256": "db139faf237867f9246c0f53c32b7186085754b8d11d8aabfa9a39c2c5ad1787",
+        "gds_bytes": 128836,
+        "signal_hop": {
+          "metric": "terminal-label-bbox-hpwl",
+          "scope": "placement proxy only; not wire length, routing success, or congestion",
+          "max_local_fanout": 6,
+          "local_signal_nets": 17,
+          "local_signal_nets_with_two_anchors": 11,
+          "local_anchor_coverage": 0.6470588235294118,
+          "missing_local_anchor_nets": [
+            "x2/x1/net1",
+            "x2/x1/net2",
+            "x2/x2/net1",
+            "x2/x2/net2",
+            "x3/net1",
+            "x3/net2"
+          ],
+          "local_signal_hpwl_nm": 190400,
+          "global_hpwl_nm": 309025,
+          "nets": [
+            {
+              "net": "VDD",
+              "terminal_occurrences": 50,
+              "label_points": 19,
+              "label_bbox_hpwl_nm": 13430,
+              "class": "global"
+            },
+            {
+              "net": "VSS",
+              "terminal_occurrences": 56,
+              "label_points": 28,
+              "label_bbox_hpwl_nm": 42610,
+              "class": "global"
+            },
+            {
+              "net": "clk",
+              "terminal_occurrences": 2,
+              "label_points": 3,
+              "label_bbox_hpwl_nm": 6050,
+              "class": "local"
+            },
+            {
+              "net": "comp_outn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 35180,
+              "class": "global"
+            },
+            {
+              "net": "comp_outp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 35180,
+              "class": "global"
+            },
+            {
+              "net": "comp_trig",
+              "terminal_occurrences": 4,
+              "label_points": 4,
+              "label_bbox_hpwl_nm": 34960,
+              "class": "local"
+            },
+            {
+              "net": "inn",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 2000,
+              "class": "local"
+            },
+            {
+              "net": "inp",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 2000,
+              "class": "local"
+            },
+            {
+              "net": "latch_q",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 33210,
+              "class": "global"
+            },
+            {
+              "net": "latch_qn",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 33210,
+              "class": "global"
+            },
+            {
+              "net": "net1",
+              "terminal_occurrences": 6,
+              "label_points": 7,
+              "label_bbox_hpwl_nm": 10650,
+              "class": "local"
+            },
+            {
+              "net": "net2",
+              "terminal_occurrences": 9,
+              "label_points": 22,
+              "label_bbox_hpwl_nm": 15485,
+              "class": "global"
+            },
+            {
+              "net": "x1/bn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 37125,
+              "class": "global"
+            },
+            {
+              "net": "x1/bp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 37125,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net1",
+              "terminal_occurrences": 11,
+              "label_points": 14,
+              "label_bbox_hpwl_nm": 26470,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net2",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/in_stage_net3",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/on",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 33180,
+              "class": "local"
+            },
+            {
+              "net": "x1/op",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 33180,
+              "class": "local"
+            },
+            {
+              "net": "x1/x1/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 31190,
+              "class": "local"
+            },
+            {
+              "net": "x1/x2/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 31190,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            }
+          ]
+        }
+      },
+      "delta_from_baseline_pct": {
+        "area": 27.713394552907396,
+        "local_signal_hpwl": 0.0
+      }
+    },
+    {
+      "id": "combined",
+      "status": "PASS",
+      "description": "Combine matching, full contacts, routing reserve/signal flow, and guard rings.",
+      "relation_overrides": {
+        "diff_pair_pattern": {
+          "decision": "common_centroid"
+        },
+        "mirror_pair_proximity": {
+          "decision": "tight",
+          "margin_active_spaces": 4.0
+        },
+        "contact_density": {
+          "decision": "full_capacity",
+          "fill_fraction": 1.0
+        },
+        "routing_channel": {
+          "decision": "reserve",
+          "tracks": 1.0,
+          "passive_gap_tracks": 2.0
+        },
+        "signal_flow": {
+          "decision": "left_to_right",
+          "weight": 2,
+          "hard_gap": 2
+        },
+        "guard_ring": {
+          "decision": "full",
+          "margin_factor": 1.0,
+          "contact_pitch_factor": 2.0
+        }
+      },
+      "seconds": null,
+      "resumed": true,
+      "generation": {
+        "area_nm2": 589609800,
+        "material_bbox_nm": [
+          -1040,
+          -1040,
+          13000,
+          40955
+        ],
+        "candidate": {
+          "fold_target": null,
+          "axis": "vertical"
+        },
+        "solver_status": "OPTIMAL",
+        "solver_lower_bound_nm2": 477383400.0,
+        "determinism": "canonical",
+        "verification_passed": true,
+        "verification_check_count": 55,
+        "verification_failed": [],
+        "verification_scope": "local DRC subset of the pack rules + label-based device LVS after parallel reduction; unrouted placement: inter-device connectivity, full DRC, density, antenna and PEX are out of scope",
+        "chains": {
+          "schema": "clay.diffusion-chains.v1",
+          "chains": 15,
+          "fingers": 86,
+          "shared_segments": 71,
+          "mirror_pairs": 3,
+          "self_symmetric": 7,
+          "max_fingers": 12,
+          "dummy_fingers": 12,
+          "outer_edge_dummies": 12,
+          "interior_dummies": 0,
+          "orphan_dummy_chains": 0
+        },
+        "placement_pairs": 4,
+        "centred_blocks": 7,
+        "soft_centred_blocks": 2,
+        "orientation_combinations": 12288,
+        "guard_ring": {
+          "mode": "full",
+          "ptap_net": "VSS",
+          "ptap_ring_bbox_nm": [
+            -1040,
+            -1040,
+            13000,
+            40955
+          ],
+          "ptap_cuts": 212,
+          "ntap_net": "VDD",
+          "ntap_nets": [
+            "VDD"
+          ],
+          "ntap_strips": 1,
+          "ntap_cuts": 15,
+          "ntap_boxes_nm": [
+            [
+              555,
+              29715,
+              965,
+              37755
+            ]
+          ]
+        },
+        "coordinator_proven_optimal_in_scope": false,
+        "coordinator_open": [
+          "option 0: candidate {'fold_target': 400, 'axis': 'vertical'} open",
+          "option 0: candidate {'fold_target': 400, 'axis': 'horizontal'} open",
+          "solver optimizes core area before guard ring insertion"
+        ],
+        "width_um": 14.04,
+        "height_um": 41.995
+      },
+      "measurements": {
+        "gds": "data\\primitive_generalization\\comparator_intent_ablation\\artefacts\\combined\\layout.gds",
+        "gds_sha256": "90d0bc50207240bf588f05379a1dff44ad2c3d4e973f9765aa86aad1e519e97b",
+        "gds_bytes": 153540,
+        "signal_hop": {
+          "metric": "terminal-label-bbox-hpwl",
+          "scope": "placement proxy only; not wire length, routing success, or congestion",
+          "max_local_fanout": 6,
+          "local_signal_nets": 17,
+          "local_signal_nets_with_two_anchors": 11,
+          "local_anchor_coverage": 0.6470588235294118,
+          "missing_local_anchor_nets": [
+            "x2/x1/net1",
+            "x2/x1/net2",
+            "x2/x2/net1",
+            "x2/x2/net2",
+            "x3/net1",
+            "x3/net2"
+          ],
+          "local_signal_hpwl_nm": 243870,
+          "global_hpwl_nm": 361555,
+          "nets": [
+            {
+              "net": "VDD",
+              "terminal_occurrences": 50,
+              "label_points": 19,
+              "label_bbox_hpwl_nm": 15150,
+              "class": "global"
+            },
+            {
+              "net": "VSS",
+              "terminal_occurrences": 56,
+              "label_points": 28,
+              "label_bbox_hpwl_nm": 49385,
+              "class": "global"
+            },
+            {
+              "net": "clk",
+              "terminal_occurrences": 2,
+              "label_points": 3,
+              "label_bbox_hpwl_nm": 27405,
+              "class": "local"
+            },
+            {
+              "net": "comp_outn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 42320,
+              "class": "global"
+            },
+            {
+              "net": "comp_outp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 42320,
+              "class": "global"
+            },
+            {
+              "net": "comp_trig",
+              "terminal_occurrences": 4,
+              "label_points": 4,
+              "label_bbox_hpwl_nm": 40970,
+              "class": "local"
+            },
+            {
+              "net": "inn",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "inp",
+              "terminal_occurrences": 2,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 4000,
+              "class": "local"
+            },
+            {
+              "net": "latch_q",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 38895,
+              "class": "global"
+            },
+            {
+              "net": "latch_qn",
+              "terminal_occurrences": 7,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 38895,
+              "class": "global"
+            },
+            {
+              "net": "net1",
+              "terminal_occurrences": 6,
+              "label_points": 7,
+              "label_bbox_hpwl_nm": 31345,
+              "class": "local"
+            },
+            {
+              "net": "net2",
+              "terminal_occurrences": 9,
+              "label_points": 22,
+              "label_bbox_hpwl_nm": 41180,
+              "class": "global"
+            },
+            {
+              "net": "x1/bn",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 38335,
+              "class": "global"
+            },
+            {
+              "net": "x1/bp",
+              "terminal_occurrences": 8,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 38335,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net1",
+              "terminal_occurrences": 11,
+              "label_points": 14,
+              "label_bbox_hpwl_nm": 16740,
+              "class": "global"
+            },
+            {
+              "net": "x1/in_stage_net2",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/in_stage_net3",
+              "terminal_occurrences": 6,
+              "label_points": 5,
+              "label_bbox_hpwl_nm": 3000,
+              "class": "local"
+            },
+            {
+              "net": "x1/on",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 33430,
+              "class": "local"
+            },
+            {
+              "net": "x1/op",
+              "terminal_occurrences": 5,
+              "label_points": 8,
+              "label_bbox_hpwl_nm": 33430,
+              "class": "local"
+            },
+            {
+              "net": "x1/x1/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 32145,
+              "class": "local"
+            },
+            {
+              "net": "x1/x2/buf_mid",
+              "terminal_occurrences": 4,
+              "label_points": 6,
+              "label_bbox_hpwl_nm": 32145,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x1/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x2/x2/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net1",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            },
+            {
+              "net": "x3/net2",
+              "terminal_occurrences": 2,
+              "label_points": 1,
+              "label_bbox_hpwl_nm": 0,
+              "class": "local"
+            }
+          ]
+        }
+      },
+      "delta_from_baseline_pct": {
+        "area": 57.10158782941225,
+        "local_signal_hpwl": 28.08298319327731
+      }
+    }
+  ]
+}
