@@ -19,4 +19,17 @@ After role selection, the geometry reader follows labelled input conductors to t
 
 ## Scope
 
-This is an isolated reference diagnostic. It does not change Clay defaults, train on the test sample, or run the placement solver. Names in check.py are fixture expectations. The detector assumes explicit same-polarity tail devices, matched input dimensions, declared gate ports, supplied rails and a model map. The parser accepts the numeric SPICE subset used here. Physical checks assume this SKY130 layer mapping, labelled nets and a single input row. A candidate does not prove circuit function. No full DRC, LVS, PEX or simulation is claimed.
+This is an isolated reference diagnostic. It does not change Clay defaults, train on the test sample, or run the placement solver. Names in check.py are fixture expectations. The detector assumes explicit same-polarity tail devices, matched input dimensions, declared gate ports, supplied rails and a model map. The parser accepts the numeric SPICE subset used here. Physical checks assume this SKY130 layer mapping, labelled nets and rectangular vertical input gates. A candidate does not prove circuit function. No full DRC, LVS, PEX or simulation is claimed.
+
+
+## Reading the relation evidence
+
+Run the synthetic regressions separately from the repository root.
+
+    python -B examples/sky130_comparator_roles/test_relations.py
+
+The existing JSON includes a new `geometry.relations` object. The `roles` map assigns A/B in detector order, without assuming a polarity or a left/right position. Rows run from top to bottom. Within each row, the letters run left to right. Lowercase letters represent gate-matched fingers with both diffusion terminals on the common node. The JKU example yields `bBBBBAAAAa`, nine 440 nm pitches and nine shared boundaries.
+
+Each `pitch_nm` and `shared_diffusion` element describes a boundary between successive selected channels. Sharing requires the same physical diffusion region after subtracting poly. A metal connection between separate islands is insufficient. `mirror_x` compares active centers reflected across a vertical axis. `common_centroid` compares both coordinates with equal active-finger weights. The legacy `centroid_gap` remains a horizontal distance in micrometres. The relations describe observations only. They do not impose generator settings.
+
+This diagnostic expects equal active counts, the supplied source model map, common-tied dummies, 1 nm coordinate resolution and no unrelated devices on the input gates. It tracks the example's local routing through M4 and rejects known upper routing layers. It does not identify transistor models or bulk connections from geometry. The synthetic fixtures exercise topology only and carry no process validation.
