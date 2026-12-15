@@ -1,0 +1,366 @@
+{
+  "AnalogGym": "https://github.com/CODA-Team/AnalogGym/tree/0a9d1390ade361e2b4a2d33181e22367edbb8afc",
+  "corner": "tt",
+  "counts": {
+    "best_step_flags": {
+      "large_offset": 11,
+      "low_gain": 11,
+      "outside_primary_target": 23
+    },
+    "by_category": {
+      "amplifier": 15,
+      "basic": 15,
+      "complex": 5
+    },
+    "circuit_runs": 840,
+    "dc_runs": 16,
+    "episodes": 210,
+    "improved": 210,
+    "lut_points": 29281,
+    "messages": {
+      "test": 96,
+      "train": 648,
+      "validation": 96
+    },
+    "primary_error_within_5pct": 187,
+    "topologies": 35
+  },
+  "deck_timeout_s": 45,
+  "generator_sha256_lf": {
+    "benchmarks/analog_design/build.py": "571243c9a8758c12f0c4b226e09e8b58c969e4d84d9b8105c84409c09e79c33b",
+    "benchmarks/analog_design/circuits.py": "0bf444a7a78cd02942917987e534e8c83a21f31c205f0180f35ed13d2fa9577e",
+    "benchmarks/analog_design/release.py": "c4bc783c170c1f7e99ab1b59ab8c8f5e3b90cbe3a1622733f4dcdaed58210e8f",
+    "benchmarks/analog_design/spice.py": "b1ed3b32ac8d6e5f012cac7628d1d0d999b5e2151670a715ae512727a3ff3394",
+    "tools/pdk_lut_generator/run_ngspice_sweep.py": "e967f469ace6247a0bb9a675752d1a2281676933d76b4d113fd775fde1c5b360"
+  },
+  "processes": {
+    "gf180mcu": {
+      "devices": {
+        "nmos": "nmos_3p3",
+        "pmos": "pmos_3p3"
+      },
+      "model_files_sha256_lf": {
+        "design.ngspice": "ab61e167b4fab7f5424662757b1a615ca4c7ff3f055c546dfb3fcc64b9822b6b",
+        "sm141064.ngspice": "1f1a07245ceaaea74a65b5692b874bd792c57230590cbe39e6c416f1c1ce49d5"
+      },
+      "node_nm": 180,
+      "preamble": [
+        ".param mc_mm_switch=0",
+        ".param mc_pr_switch=0",
+        ".temp 27",
+        ".param sw_stat_global=0 sw_stat_mismatch=0"
+      ],
+      "rows": 14275,
+      "vdd_V": 3.3
+    },
+    "sky130": {
+      "devices": {
+        "nmos": "sky130_fd_pr__nfet_01v8",
+        "pmos": "sky130_fd_pr__pfet_01v8"
+      },
+      "model_files_sha256_lf": {
+        "sky130_fd_pr__esd_nfet_01v8__tt.corner.spice": "2fe2461e85a325fc5856da7b47cfd98333af4c7a8c1efa036c7af414e568d77d",
+        "sky130_fd_pr__esd_nfet_g5v0d10v5__tt.corner.spice": "61500e742b5dd0eb4eda5721dba5f1567f36c940b950484e50ce7078d73fa315",
+        "sky130_fd_pr__esd_pfet_g5v0d10v5__tt.corner.spice": "ceed8cc24d9ec0291dbdd74adad28178b2e5c1730021ae6757354b71d1f70683",
+        "sky130_fd_pr__nfet_01v8__tt.pm3.spice": "459eca963a134574cf7c842ad6d3814e7e0752bfb5de8e581c2f483534b5ad06",
+        "sky130_fd_pr__nfet_01v8_lvt__tt.corner.spice": "716b48c11275bb1edbb228807f1b8849453884adf498ac7c57a31b9295335f2b",
+        "sky130_fd_pr__nfet_03v3_nvt__tt.corner.spice": "6ac550dbda38845d879cb665dbbf3a2acc874e833fa53abf1e2d3b8bb7d331b4",
+        "sky130_fd_pr__nfet_05v0_nvt__tt.corner.spice": "ad6f98b01ba312f9817a9154d12bb73bcf1e323c2a8a599fd26bafda54397b28",
+        "sky130_fd_pr__nfet_g5v0d10v5__tt.corner.spice": "c6220fd1b3ed009078cc3bfe66f6fabccddd5b33653c8efd8c9c4b344253cd25",
+        "sky130_fd_pr__pfet_01v8__tt.corner.spice": "641d251a08bf9ddcfc67ba4bd4698ae1978d09447eb6ebf90055fdf3d21917ab",
+        "sky130_fd_pr__pfet_01v8_hvt__tt.pm3.spice": "3a1be2e1c50d710bdb951d414ecca711113a8c3fe8bcc1be65fb16c6fe004e83",
+        "sky130_fd_pr__pfet_01v8_lvt__tt.corner.spice": "ddb3ddcd4ccb85c1f68c51e41fd1d999d04de5d2836b43217841efd79912888a",
+        "sky130_fd_pr__pfet_g5v0d10v5__tt.corner.spice": "52707b93246551402e9467132ce3d9cb4939d810cd910aa9968dbd534e3f7907",
+        "sky130_fd_pr__pfet_g5v0d16v0__tt.corner.spice": "a4d9c6839b8668a058a325a8c6f510d8c041396a8500295dd1febbcd61bc99c0",
+        "tt.spice": "961b2e4f381bb8a6306a16840afacd8772b400b42cd4dee6c284d58e03983d9d"
+      },
+      "node_nm": 130,
+      "preamble": [
+        ".param mc_mm_switch=0",
+        ".param mc_pr_switch=0",
+        ".option scale=1u",
+        ".temp 27"
+      ],
+      "rows": 15006,
+      "vdd_V": 1.8
+    }
+  },
+  "schema": "analog-design-v1",
+  "sha256": {
+    "AnalogGym-LICENSE.txt": "26df535d2169e286f42e66fe216c4d583de613ab1092c7e7672641f5a8ebc99f",
+    "dc.zip": "92e34291ac3ae2ba743a9621f7fbdebb8726d9cdc06b8c83ca827e9c07a12353",
+    "episodes.jsonl": "f9ddd384d858b1713c3e00d8b2d237cc6e2453ac525f119ed8035aea63cd61ab",
+    "evidence.zip": "cfcea80c55b393a9bc7c80791f8e808c77a0dbc8005fb07a96b8a31b0b1d234f",
+    "gm_id.csv": "e975a5beedf9f077fe05f733285f1e132da0d6f32b6868230e50a1dd56eb95d9",
+    "quality.jsonl": "7e446c3f1ae4a64f57525ed894689dd4c924144abd73a25ba5d825812751bdcf",
+    "test.jsonl": "02ba1b21b979b58847547f59486b2419484f6531b447dd47648c97b2883d41e8",
+    "train.jsonl": "42694e00929ecded36178c8af3941dff41697712ac0216b32444a94da4876361",
+    "validation.jsonl": "f4045ef44485d4ab0a84c516e6e36883ebb3d6425971d0417b2d1c6f8f64b346"
+  },
+  "simulator": "ngspice-45.2",
+  "temperature_C": 27,
+  "topologies": {
+    "ADC": {
+      "category": "complex",
+      "origin": "original SPICE implementation from published architecture",
+      "reference": "https://www.analog.com/media/en/training-seminars/tutorials/MT-020.pdf#page=5",
+      "source_sha256_lf": {},
+      "split": "train"
+    },
+    "Alfio_RAFFC": {
+      "category": "amplifier",
+      "origin": "AnalogGym SPICE and design variables, retargeted and resized",
+      "source_sha256_lf": {
+        "AnalogGym/Amplifier/design_variables/Alfio_RAFFC_Pin_3": "59d2673d2e9f8a61dff4cbdb4cddcacfaae91420257dad8741efe13a4cecb8ba",
+        "AnalogGym/Amplifier/spice_netlist/Alfio_RAFFC_Pin_3": "ee129516fbf882a109ced734c5ace8d55812359e09457d2014bf03f3463e063e"
+      },
+      "split": "train"
+    },
+    "DAC": {
+      "category": "complex",
+      "origin": "original SPICE implementation from published architecture",
+      "reference": "https://www.analog.com/media/en/training-seminars/tutorials/MT-015.pdf#page=4",
+      "source_sha256_lf": {},
+      "split": "train"
+    },
+    "Fan_SMC": {
+      "category": "amplifier",
+      "origin": "AnalogGym SPICE and design variables, retargeted and resized",
+      "source_sha256_lf": {
+        "AnalogGym/Amplifier/design_variables/Fan_SMC_Pin_3": "7fd9ddc06c2de4aad44e62e406587ebb4778acfabe4d298624efbafac5b03247",
+        "AnalogGym/Amplifier/spice_netlist/Fan_SMC_Pin_3": "1d1558e1cbbc003d83780a46884df1c01ebb4540315875dbec3e4d16d4a13aec"
+      },
+      "split": "train"
+    },
+    "HoiLee_AFFC": {
+      "category": "amplifier",
+      "origin": "AnalogGym SPICE and design variables, retargeted and resized",
+      "source_sha256_lf": {
+        "AnalogGym/Amplifier/design_variables/HoiLee_AFFC_Pin_3": "a05db27bea2139a8891eb61e814a9843b14f6a8d0c5f474b435c379f9bdb6d84",
+        "AnalogGym/Amplifier/spice_netlist/HoiLee_AFFC_Pin_3": "1f8dabf2ee2c04f7edd6d45d6fb5fa9ce9d773dc0a82d56a133211586df0ee28"
+      },
+      "split": "train"
+    },
+    "LDO": {
+      "category": "complex",
+      "origin": "AnalogGym simple LDO, six MOS connections and ideal compensation",
+      "source_sha256_lf": {
+        "AnalogGym/Low Dropout Regulator/design_variables/ldo_simple.txt": "23798d5dc48a72898cc3ef7354cb5dd0ce79cd78c1145f2c7b27de8e730c8cc2"
+      },
+      "split": "train"
+    },
+    "Leung_DFCFC1": {
+      "category": "amplifier",
+      "origin": "AnalogGym SPICE and design variables, retargeted and resized",
+      "source_sha256_lf": {
+        "AnalogGym/Amplifier/design_variables/Leung_DFCFC1_Pin_3": "270582534c9fae1f362db7544466e3089ae5588f357399a243fb35ca2231ed63",
+        "AnalogGym/Amplifier/spice_netlist/Leung_DFCFC1_Pin_3": "a0b7bc59e610611a259f0d18e29f4ad86b5eb11025dd711fb1843bb15dd90892"
+      },
+      "split": "train"
+    },
+    "Leung_DFCFC2": {
+      "category": "amplifier",
+      "origin": "AnalogGym SPICE and design variables, retargeted and resized",
+      "source_sha256_lf": {
+        "AnalogGym/Amplifier/design_variables/Leung_DFCFC2_Pin_3": "dabbf9e339bcb9398b794c0691d6c416db1ac3e635ebf988ec48bcc2c29229dc",
+        "AnalogGym/Amplifier/spice_netlist/Leung_DFCFC2_Pin_3": "4fbe2f49cac15cfce0f1ac06ac31868d5675d7537309debb658265de4247e73c"
+      },
+      "split": "train"
+    },
+    "Leung_NMCF": {
+      "category": "amplifier",
+      "origin": "AnalogGym SPICE and design variables, retargeted and resized",
+      "source_sha256_lf": {
+        "AnalogGym/Amplifier/design_variables/Leung_NMCF_Pin_3": "7f8b3f52dbc831d5a1d0f3b95a44919ddb727422efa811a4c5d00574d653bb93",
+        "AnalogGym/Amplifier/spice_netlist/Leung_NMCF_Pin_3": "491db2935527afdcd7475f58e693733e55a5ae846f06bdb958149049ef351dcc"
+      },
+      "split": "train"
+    },
+    "Leung_NMCNR": {
+      "category": "amplifier",
+      "origin": "AnalogGym SPICE and design variables, retargeted and resized",
+      "source_sha256_lf": {
+        "AnalogGym/Amplifier/design_variables/Leung_NMCNR_Pin_3": "491fe11a6ee684a531dfaa5d4afd1a203ad4bfdf2324fc5365b5f2a3f5ae4453",
+        "AnalogGym/Amplifier/spice_netlist/Leung_NMCNR_Pin_3": "fa98dc34a1620368bcc51f754d23513f76cb034eeae6b07f8947fa9d6c13d193"
+      },
+      "split": "train"
+    },
+    "PGA": {
+      "category": "complex",
+      "origin": "original SPICE implementation from published architecture",
+      "reference": "https://www.analog.com/media/en/training-seminars/design-handbooks/system-applications-guide/Section3.pdf#page=5",
+      "source_sha256_lf": {},
+      "split": "train"
+    },
+    "PLL": {
+      "category": "complex",
+      "origin": "phase-domain PLL in circuits.py with MOS pump mirror; AnalogGym VCO configuration as reference",
+      "source_sha256_lf": {
+        "AnalogGym/Phase-Locked Loop/config.py": "85f84a7d7d8aedb37ec094828530509a0df5af0a89ff37581d22a36160051580"
+      },
+      "split": "train"
+    },
+    "Peng_ACBC": {
+      "category": "amplifier",
+      "origin": "AnalogGym SPICE and design variables, retargeted and resized",
+      "source_sha256_lf": {
+        "AnalogGym/Amplifier/design_variables/Peng_ACBC_Pin_3": "8672dda2154e241a34580bf8ef977aacedeeef7a548f32c8864c0439199a2abd",
+        "AnalogGym/Amplifier/spice_netlist/Peng_ACBC_Pin_3": "e46b3ffdf2a15de1b1446f08e638184e490fa09b2f9493235183efeb290de503"
+      },
+      "split": "train"
+    },
+    "Peng_IAC": {
+      "category": "amplifier",
+      "origin": "AnalogGym SPICE and design variables, retargeted and resized",
+      "source_sha256_lf": {
+        "AnalogGym/Amplifier/design_variables/Peng_IAC_Pin_3": "672b25019a750c8ce10d4083fef834d81248a9d4ad626239ec7d08bb5703d25a",
+        "AnalogGym/Amplifier/spice_netlist/Peng_IAC_Pin_3": "355d7da6d7fe29e2af9fdd5c379b53a09a41d35f2a310dc226365b1983c100e8"
+      },
+      "split": "validation"
+    },
+    "Peng_TCFC": {
+      "category": "amplifier",
+      "origin": "AnalogGym SPICE and design variables, retargeted and resized",
+      "source_sha256_lf": {
+        "AnalogGym/Amplifier/design_variables/Peng_TCFC_Pin_3": "eba4a841cfd2beba3aa50dd2e22759d6bb80315067af35bfc8d7cfbb8af0fb45",
+        "AnalogGym/Amplifier/spice_netlist/Peng_TCFC_Pin_3": "1eb808c60917c426e6afa9f69a17322eef4eed604b6a01fb05941af546f78725"
+      },
+      "split": "train"
+    },
+    "Qu2017_AZC": {
+      "category": "amplifier",
+      "origin": "AnalogGym SPICE and design variables, retargeted and resized",
+      "source_sha256_lf": {
+        "AnalogGym/Amplifier/design_variables/Qu2017_AZC_Pin_3": "ba165169285e888ea96ee1744e45eb1bcf249f99c30ee94c5f54a32d3f29482a",
+        "AnalogGym/Amplifier/spice_netlist/Qu2017_AZC_Pin_3": "364c7b453ebd9d9f23324d17a60315b980e39f6e4bb7e4cde452badfbfaf98d7"
+      },
+      "split": "train"
+    },
+    "Ramos_PFC": {
+      "category": "amplifier",
+      "origin": "AnalogGym SPICE and design variables, retargeted and resized",
+      "source_sha256_lf": {
+        "AnalogGym/Amplifier/design_variables/Ramos_PFC_Pin_3": "aa3d99fa1ff54e2a7a4c027e662d848c9e286bd7f0d9809a9946162e1351a865",
+        "AnalogGym/Amplifier/spice_netlist/Ramos_PFC_Pin_3": "f8eeee71b125c76d4d28597b09bff763a7b0bd6b85b2c4885513137723bad982"
+      },
+      "split": "test"
+    },
+    "Sau_CFCC": {
+      "category": "amplifier",
+      "origin": "AnalogGym SPICE and design variables, retargeted and resized",
+      "source_sha256_lf": {
+        "AnalogGym/Amplifier/design_variables/Sau_CFCC_Pin_3": "354e564b449a2a6355503c8a0deef526a2166c4790ca530de088fd6ee75cc341",
+        "AnalogGym/Amplifier/spice_netlist/Sau_CFCC_Pin_3": "00a0d2f63a1cb4a0c89c8f3d05e4bd31bac1adf179fd66071cfd10b81f2dcbdc"
+      },
+      "split": "validation"
+    },
+    "Song_DACFC": {
+      "category": "amplifier",
+      "origin": "AnalogGym SPICE and design variables, retargeted and resized",
+      "source_sha256_lf": {
+        "AnalogGym/Amplifier/design_variables/Song_DACFC_Pin_3": "01405ecd4b0d5a76acf9eaaff12482902481179bbca1a8c4341bc8659bae34c7",
+        "AnalogGym/Amplifier/spice_netlist/Song_DACFC_Pin_3": "6bf8535244e8b74276541ec403a6432b8709c581973e03182f1c084479da582a"
+      },
+      "split": "train"
+    },
+    "Yan_AZ": {
+      "category": "amplifier",
+      "origin": "AnalogGym SPICE and design variables, retargeted and resized",
+      "source_sha256_lf": {
+        "AnalogGym/Amplifier/design_variables/Yan_AZ_Pin_3": "d2b603a7ae48f7a822967ee7efca83253645ac8c52938bd349a8181da7bf96f4",
+        "AnalogGym/Amplifier/spice_netlist/Yan_AZ_Pin_3": "06f2ecc6accdcd5af231b8935a50afce016716de4b7905a41625dffb96de1919"
+      },
+      "split": "test"
+    },
+    "cascode": {
+      "category": "basic",
+      "origin": "original basic cell",
+      "source_sha256_lf": {},
+      "split": "train"
+    },
+    "cascode_mirror": {
+      "category": "basic",
+      "origin": "original basic cell",
+      "source_sha256_lf": {},
+      "split": "validation"
+    },
+    "cmos_inverter": {
+      "category": "basic",
+      "origin": "original basic cell",
+      "source_sha256_lf": {},
+      "split": "train"
+    },
+    "common_gate": {
+      "category": "basic",
+      "origin": "original basic cell",
+      "source_sha256_lf": {},
+      "split": "validation"
+    },
+    "common_source": {
+      "category": "basic",
+      "origin": "original basic cell",
+      "source_sha256_lf": {},
+      "split": "train"
+    },
+    "current_mirror": {
+      "category": "basic",
+      "origin": "original basic cell",
+      "source_sha256_lf": {},
+      "split": "train"
+    },
+    "differential_pair": {
+      "category": "basic",
+      "origin": "original basic cell",
+      "source_sha256_lf": {},
+      "split": "train"
+    },
+    "diode_load": {
+      "category": "basic",
+      "origin": "original basic cell",
+      "source_sha256_lf": {},
+      "split": "train"
+    },
+    "mirror_ota": {
+      "category": "basic",
+      "origin": "original basic cell",
+      "source_sha256_lf": {},
+      "split": "train"
+    },
+    "ring_oscillator": {
+      "category": "basic",
+      "origin": "original basic cell",
+      "source_sha256_lf": {},
+      "split": "train"
+    },
+    "shunt_feedback": {
+      "category": "basic",
+      "origin": "original basic cell",
+      "source_sha256_lf": {},
+      "split": "test"
+    },
+    "source_degeneration": {
+      "category": "basic",
+      "origin": "original basic cell",
+      "source_sha256_lf": {},
+      "split": "train"
+    },
+    "source_follower": {
+      "category": "basic",
+      "origin": "original basic cell",
+      "source_sha256_lf": {},
+      "split": "train"
+    },
+    "transmission_gate": {
+      "category": "basic",
+      "origin": "original basic cell",
+      "source_sha256_lf": {},
+      "split": "train"
+    },
+    "widlar_source": {
+      "category": "basic",
+      "origin": "original basic cell",
+      "source_sha256_lf": {},
+      "split": "test"
+    }
+  }
+}
