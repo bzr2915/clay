@@ -1,0 +1,87 @@
+{
+  "members": [
+    {
+      "id": "x1/XM3",
+      "d": "x1/on",
+      "g": "inp",
+      "s": "x1/in_stage_net1",
+      "b": "VSS",
+      "type": "n",
+      "model": "sky130_fd_pr__nfet_01v8_lvt",
+      "l": 0.15,
+      "m": 1
+    },
+    {
+      "id": "x1/XM4",
+      "d": "x1/op",
+      "g": "inn",
+      "s": "x1/in_stage_net1",
+      "b": "VSS",
+      "type": "n",
+      "model": "sky130_fd_pr__nfet_01v8_lvt",
+      "l": 0.15,
+      "m": 1
+    },
+    {
+      "id": "x1/XM3_DUMMY",
+      "d": "x1/in_stage_net1",
+      "g": "inp",
+      "s": "x1/in_stage_net1",
+      "b": "VSS",
+      "type": "n",
+      "model": "sky130_fd_pr__nfet_01v8_lvt",
+      "l": 0.15,
+      "m": 1
+    },
+    {
+      "id": "x1/XM4_DUMMY",
+      "d": "x1/in_stage_net1",
+      "g": "inn",
+      "s": "x1/in_stage_net1",
+      "b": "VSS",
+      "type": "n",
+      "model": "sky130_fd_pr__nfet_01v8_lvt",
+      "l": 0.15,
+      "m": 1
+    }
+  ],
+  "pitch_nm": 440,
+  "single_row": true,
+  "continuous_diffusion": true,
+  "dummy_per_side": 1,
+  "width_nm": 2000,
+  "requests": [
+    {
+      "nf_per_device": 2,
+      "common_centroid": "required"
+    },
+    {
+      "nf_per_device": 2,
+      "common_centroid": "minimize"
+    },
+    {
+      "nf_per_device": 4,
+      "common_centroid": "required"
+    },
+    {
+      "nf_per_device": 4,
+      "common_centroid": "minimize"
+    },
+    {
+      "nf_per_device": 6,
+      "common_centroid": "required"
+    },
+    {
+      "nf_per_device": 6,
+      "common_centroid": "minimize"
+    },
+    {
+      "nf_per_device": 8,
+      "common_centroid": "required"
+    },
+    {
+      "nf_per_device": 8,
+      "common_centroid": "minimize"
+    }
+  ]
+}
