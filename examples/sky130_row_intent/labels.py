@@ -16,6 +16,12 @@ sites = sorted(
     key=lambda p: p.x,
 )
 assert len(sites) == 2
+ports = top.shapes(l.layer(67, 5))
 for name, p in zip("DS", sites):
-    top.shapes(l.layer(67, 5)).insert(k.Text(name, p.x, p.y))
+    # Some SKY130A versions already label both ports with doports=1.
+    existing = [s.text.trans.disp for s in ports.each() if s.is_text() and s.text.string == name]
+    if existing:
+        assert existing == [p], f"unexpected {name} port location or duplicate"
+    else:
+        ports.insert(k.Text(name, p.x, p.y))
 l.write("labeled.gds")

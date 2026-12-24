@@ -31,6 +31,7 @@ def at(ns, key, p):
 from pathlib import Path
 from collections import Counter
 import csv
+import re
 
 
 def read(path):
@@ -56,7 +57,7 @@ for name, (seq, width) in cfg["cases"].items():
     log = (d / "netgen.log").read_text()
     report = (d / "row.lvs").read_text()
     assert (
-        "Result: Circuits match uniquely." in log
+        re.search(r"(?im)^(?:Final )?result:\s*Circuits match uniquely\.\s*$", log + "\n" + report)
         and "Cell pin lists are equivalent." in report
     )
     assert (
