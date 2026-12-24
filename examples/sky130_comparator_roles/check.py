@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 
 import gdstk
+
 from physical import measure
 from roles import detect, parse
 
@@ -66,13 +67,30 @@ def main():
         geo = measure(cell, dev, pair)
         assert geo["mirror"] and geo["centroid_gap"] == 1.76
         assert geo["order"] == ["x1/XM4"] * 4 + ["x1/XM3"] * 4
+        relations = geo["relations"]
+        assert relations["rows"] == [
+            {
+                "roles": "bBBBBAAAAa",
+                "pitch_nm": [440] * 9,
+                "shared_diffusion": [True] * 9,
+            }
+        ]
+        assert not relations["common_centroid"]
+        without_dummy = [d for d in dev if d["id"] != "x1/XM3_DUMMY"]
+        try:
+            measure(cell, without_dummy, pair)
+        except ValueError as exc:
+            assert "inventory" in str(exc)
+        else:
+            raise AssertionError("missing source dummy accepted")
         for polygon in cell.polygons:
             polygon.translate(100, 50)
         for obj in cell.references + cell.labels:
             obj.origin = (obj.origin[0] + 100, obj.origin[1] + 50)
         moved = measure(cell, dev, pair)
         assert (
-            moved["axis"] == geo["axis"] + 100
+            moved["relations"] == relations
+            and moved["axis"] == geo["axis"] + 100
             and moved["order"] == geo["order"]
             and moved["centroid_gap"] == geo["centroid_gap"]
         )
