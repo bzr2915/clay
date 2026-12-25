@@ -21,6 +21,71 @@
 > 9.8.3296 gives the same area and checks on the JKU test comparator but may
 > pick a different, equally good orientation among tied optima.
 
+Comparator intent ablation (placement-only screening, fixed symmetry mapping):
+
+```bash
+python scripts/run_comparator_intent_ablation.py \
+    --output work/comparator_intent_ablation
+```
+
+The script changes only relation-intent bundles on the open JKU comparator and
+reports area, a terminal-label-bbox HPWL proxy, local verification, and the
+coordinator's proof scope. It writes large per-case GDS/certificate artefacts
+under an ignored directory and keeps `summary.json` plus `RESULTS_zh.md` as the
+portable report. Use `--resume` to reuse verified cases when the sample,
+netlist, library, deck, settings and saved output hashes match. This
+experiment is not routed-layout, DRC, LVS, PEX, or electrical validation.
+
+For an opt-in, topology-guarded placement profile on dynamically latched comparators:
+
+```bash
+python -m clay.learning.circuit_cli generate \
+    --netlist target.spice --pdk sky130_1v8 --library comparator_library.json \
+    --output out.gds --intent-profile comparator_guided_v1
+```
+
+`comparator_guided_v1` refuses circuits without both a cross-coupled MOS
+regeneration pair and a separate differential input pair sharing an internal
+source distinct from their body connections. It fills only unset
+relations: common-centroid finger ordering, soft symmetric-pair proximity, and
+local-net HPWL. Explicit decisions already present in the library are preserved;
+the default library and default generation path are unchanged.
+
+### Physical routing and signoff
+
+The SKY130 learning constructor now uses the official directional `licon.8a`
+gate-contact enclosure and the conservative 235 nm poly-contact-to-P-diffusion
+clearance from `licon.9 + psdm.5a`. Varactor wells enclose every drawn gate-poly
+shape by the required margin. With `guard_ring=full`, the JKU placement passes
+official Magic `drc(full)` with zero violations; see
+`data/primitive_generalization/comparator_physical_signoff/RESULTS_zh.md`.
+
+`clay.learning.routed_layout` converts learning-flow `li1` terminals to
+rule-sized `mcon + met1` access landings, invokes a native Gridless or
+PathFinder engine, and independently audits final-GDS connectivity:
+
+```bash
+python scripts/route_learning_gds.py \
+    --source-gds work/placed.gds --output work/routed.gds \
+    --engine gridless --time-budget 300
+
+python scripts/run_sky130_magic_signoff.py \
+    --layout work/routed.gds --schematic work/reference.spice \
+    --work-dir work/signoff --mode both --expand-mos-fingers
+```
+
+For an existing Clay policy, pass `--clay-source design.clay` in place of engine
+options. The GDS top must match the source cell and PDK. Standalone GDS runs
+use the selected engine's registry defaults for unspecified options. The v2
+report records the resolved configuration and the reopened GDS audit. Give
+Magic a fresh work directory and select the top with `--cell`. LVS requires
+top-level labels for the schematic ports and rejects property errors.
+
+Full JKU routing is not yet converged; the physical-signoff report records the
+tested engine settings and exact open/short results. The older ablation table
+was measured before the DRC correction and is retained as a historical screening
+record rather than a current-regression baseline.
+
 **Circuit-general flow (comparator learning, 2026-11-11).** `netlist.py`, `symmetry.py`,
 `diffusion_chains.py`, `passive_primitives.py`, `circuit_library.py`, `circuit_verify.py`,
 `circuit_generate.py` and `circuit_cli.py` accept any netlist the rule pack can construct

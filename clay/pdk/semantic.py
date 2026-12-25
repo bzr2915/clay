@@ -808,13 +808,22 @@ def _derive(pack_id: str, r: Mapping[str, RuleValue], grid: int) -> Dict[str, Ru
         "gate_pad_half": RuleValue(
             gate_pad_half, Provenance.DERIVED, "grid_up(sqrt(metal_area) / 2)  [metal_area minimum]"),
         "poly_over_cut": RuleValue(
-            cut_half + v("cut_to_poly"), Provenance.DERIVED, "cut//2 + cut_to_poly"),
+            cut_half + max(
+                v("cut_to_poly"),
+                r["cut_to_poly_directional"].value
+                if "cut_to_poly_directional" in r else 0,
+            ),
+            Provenance.DERIVED,
+            "cut//2 + max(cut_to_poly, cut_to_poly_directional)"),
         "gate_clear_active": RuleValue(
             max(v("poly_endcap") + v("metal_over_cut"),
-                v("gate_cut_to_active") + cut_half),
+                v("gate_cut_to_active") + cut_half,
+                r["gate_cut_to_active_pdiff"].value + cut_half
+                if "gate_cut_to_active_pdiff" in r else 0),
             Provenance.DERIVED,
-            "max(poly_endcap + metal_over_cut, gate_cut_to_active + cut//2)  "
-            "[end cap and gate-cut-to-active must both hold]"),
+            "max(poly_endcap + metal_over_cut, gate_cut_to_active + cut//2, "
+            "gate_cut_to_active_pdiff + cut//2)  "
+            "[end cap and gate-cut-to-both-diffusions must all hold]"),
         "first_sd_contact_x": RuleValue(
             v("cut_to_active") + cut_half, Provenance.DERIVED, "cut_to_active + cut//2"),
         "side_extension": RuleValue(
@@ -1162,6 +1171,12 @@ def build_sky130_1v8(*, deck_dir: Optional[str] = None) -> Pack:
         "cut_space": rule("cut_space", "licon.2", (170, "licon.2 min licon spacing")),
         "cut_to_active": rule("cut_to_active", "licon.5", (40, "licon.5 diff enclosure of licon")),
         "cut_to_poly": rule("cut_to_poly", "licon.8", (50, "licon.8 poly enclosure of licon")),
+        # licon.8a additionally requires >= 80 nm enclosure by one of two
+        # opposite edge pairs.  licon.8 alone (50 nm all around) misses it.
+        "cut_to_poly_directional": rule(
+            "cut_to_poly_directional", "licon.8a",
+            (80, "licon.8a directional poly enclosure of licon"),
+        ),
         # licon-to-gate spacing is its own rule in sky130 (licon.11 = 55 nm).
         # Binding it to licon.8 was wrong: licon.8 is the *poly enclosure* of the
         # licon, a different constraint on a different pair of shapes.
@@ -1280,6 +1295,14 @@ def build_sky130_1v8(*, deck_dir: Optional[str] = None) -> Pack:
     # topology rule, not a spacing; the deck states the real number.
     r["gate_cut_to_active"] = rule("gate_cut_to_active", "licon.14",
                                    (190, "licon.14 poly licon spacing to difftap"))
+    # Magic's sky130A.tech additionally requires 235 nm from a poly contact to
+    # P-diffusion (licon.9 + psdm.5a).  KLayout's public deck leaves licon.9
+    # unset, so use the larger clearance everywhere; it is conservative for
+    # N-diffusion (190 nm) and legal next to P-diffusion.
+    r["gate_cut_to_active_pdiff"] = RuleValue(
+        235, Provenance.CONVENTION,
+        "licon.9 + psdm.5a poly-contact-to-P-diffusion clearance (Magic tech)",
+    )
 
     return Pack(
         pdk_id="sky130_1v8",

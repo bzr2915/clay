@@ -346,7 +346,7 @@ def chain_dimensions(k, l, n_contacts, *, pack=None, rule_overrides=None):
     shared = 2 * cut_to_gate + cut
     shared = max(shared, _grid_up(2 * phx + r.nm('metal_space') - l, grid))
     gph = r.nm('gate_pad_half')
-    gate_pad_width = _grid_up(max(l, cut + 2 * r.nm('cut_to_poly')), grid)
+    gate_pad_width = _grid_up(max(l, 2 * r.nm('poly_over_cut')), grid)
     pitch_needed = max(gate_pad_width + r.nm('poly_space'), 2 * gph + r.nm('metal_space'))
     stagger = k > 1 and l + shared < pitch_needed
     if stagger and 2 * (l + shared) < pitch_needed:
@@ -487,11 +487,11 @@ def build_row(devices, chain, plan, gate, output, rail, geometry=None, *, pack=N
     if well and 'nwell' in regs:
         nwell = active.enlarged(r.nm('well_over_active'))
         if diffusion_role != 'active' and r.has('var_well_over_poly'):
-            # A varactor's n-well must also enclose the poly over its channel.
+            # Enclose every drawn varactor poly shape (channel, end caps and
+            # off-channel contact pad), not only the channel strips. Otherwise
+            # gate-pad poly leaves the well and violates sky130 varac.5.
             hull = db.Region(nwell)
-            for c in channels:
-                hull.insert(db.Box(c.left, -endcap, c.right, w + endcap).enlarged(
-                    r.nm('var_well_over_poly')))
+            hull.insert(regs['poly'].bbox().enlarged(r.nm('var_well_over_poly')))
             nwell = hull.bbox()
         regs['nwell'].insert(nwell)
     implant = 'pplus' if kind == 'pmos' else 'nplus'

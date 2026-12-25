@@ -72,19 +72,28 @@ def train(contract, output, *, log=print):
 
 def generate(netlist, pdk, library, output, *, top=None, net_alias=None, quick_seconds=15.0,
              final_seconds=60.0, finalists=2, workers=8, objective="area",
-             search_symmetry=True, inverter_library=None, log=print):
+             search_symmetry=True, inverter_library=None, intent_profile=None, log=print):
     """Generate through the coordinator core (design doc §6): the symmetry
     mapping, the construction and the placement are chosen by ``objective``.
     ``search_symmetry=False`` keeps the mapping netlist_symmetry's rule picks,
     which is exactly the pre-coordinator generate_circuit.
     ``inverter_library`` (path or dict of an inverter contact library) makes
-    the inverter-trained construction an alternative constructor (S5)."""
+    the inverter-trained construction an alternative constructor (S5).
+    ``intent_profile`` applies an opt-in, topology-guarded placement profile;
+    explicit relations already in ``library`` take precedence."""
     del finalists
     from clay.decision.core import coordinate
     pack = require_deck(get_pack(pdk))
     circuit = parse_spice(Path(netlist).read_text(encoding="utf-8", errors="replace"), pack,
                           top=top, net_alias=net_alias)
     lib = load_library(library) if not isinstance(library, dict) else library
+    profile_report = None
+    if intent_profile is not None:
+        from clay.learning.intent_profiles import apply_intent_profile
+
+        profile = apply_intent_profile(lib, circuit, intent_profile)
+        lib = profile.library
+        profile_report = profile.report()
     held = None
     if inverter_library is not None:
         held = {"InverterLibrary": inverter_library if isinstance(inverter_library, dict)
@@ -96,6 +105,8 @@ def generate(netlist, pdk, library, output, *, top=None, net_alias=None, quick_s
     result["netlist"] = {"path": str(netlist), "sha256": sha256(netlist),
                          "summary": summary(circuit)}
     result["library_sha256"] = sha256(library) if not isinstance(library, dict) else None
+    if profile_report is not None:
+        result["intent_profile"] = profile_report
     return result
 
 
@@ -169,6 +180,10 @@ def main(argv=None):
     g.add_argument("--inverter-library",
                    help="inverter contact library: its learned construction becomes an "
                         "alternative MOS chain constructor")
+    from clay.learning.intent_profiles import INTENT_PROFILE_NAMES
+    g.add_argument("--intent-profile", choices=INTENT_PROFILE_NAMES,
+                   help="opt-in topology-guarded placement intent profile; explicit library "
+                        "relations take precedence")
     e = sub.add_parser("evaluate")
     e.add_argument("--generated", required=True)
     e.add_argument("--reference", required=True)
@@ -182,7 +197,8 @@ def main(argv=None):
                      net_alias=args.net_alias, quick_seconds=args.quick_seconds,
                      final_seconds=args.final_seconds, workers=args.workers,
                      objective=args.objective, search_symmetry=not args.fixed_symmetry,
-                     inverter_library=args.inverter_library)
+                     inverter_library=args.inverter_library,
+                     intent_profile=args.intent_profile)
         Path(args.output).with_suffix(".json").write_text(
             json.dumps(r, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
         print(f"{r['cell']}: {r['best']['area_nm2'] / 1e6:.3f} um2, "
