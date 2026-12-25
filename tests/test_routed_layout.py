@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import klayout.db as db
+import pytest
 
 from clay.layout.tech import LayoutTech
 from clay.learning.routed_layout import (
@@ -86,3 +89,70 @@ def test_high_fanout_rings_are_nested_by_fanout_without_net_name_literals():
     second = report["nets"]["second"]["outer_bbox_nm"]
     assert high[0] > second[0] and high[2] < second[2]
     assert high[1] > second[1] and high[3] < second[3]
+
+
+def test_audit_rejects_empty_and_unlanded_labels():
+    layout = db.Layout()
+    layout.dbu = 0.001
+    top = layout.create_cell("dangling")
+    tech = LayoutTech.resolve("sky130")
+    assert not connectivity_audit(layout, SKY, tech)["passed"]
+    _li1_pad(layout, top, "A", 1000, 1000)
+    labels = top.shapes(layout.layer(*SKY.annotation_layers["metal1"]))
+    labels.insert(db.Text("B", db.Trans(6000, 1000)))
+    audit = connectivity_audit(layout, SKY, tech)
+    assert not audit["passed"] and audit["unresolved_labels"][0]["net"] == "B"
+    layout.dbu = 0.01
+    with pytest.raises(ValueError, match="dbu"):
+        prepare_layout_for_routing(layout, SKY, tech)
+
+
+def test_gds_caller_keeps_source_policy_and_audits_reopened_output(tmp_path, monkeypatch):
+    from clay.layout.route.engine import RoutedCell
+    from clay.layout.route.engine_gridless import GridlessEngine
+    from clay.learning import routed_layout as adapter
+
+    name = "FiveTransistorOTA"
+    source = tmp_path / "design.clay"
+    base = Path(__file__).resolve().parents[1] / "benchmarks/sky130/five_t_ota/source/design.clay"
+    source.write_text(base.read_text(encoding="utf-8") + """
+policy test_policy {
+  @route_policy(engine=gridless, time_budget_sec=37, max_iters=9,
+                via_redundancy=2, max_expansions=123456, prefer_target_search=on);
+}
+flow FiveTransistorOTA { pdk 'sky130'; steps (compile, layout); layout=generic; policy=test_policy; }
+""", encoding="utf-8")
+    layout = db.Layout()
+    layout.dbu = 0.001
+    _li1_pad(layout, layout.create_cell(name), "A", 1000, 1000)
+    original = tmp_path / "placed.gds"
+    output = tmp_path / "out.gds"
+    layout.write(str(original))
+
+    def route(engine, *args, **kwargs):
+        assert engine.via_redundancy == 2 and engine.prefer_target_search
+        assert engine.time_budget_sec == 37 and engine.max_expansions == 123456
+        return RoutedCell()
+
+    def lose_labels(layout, path):
+        layout.top_cell().shapes(layout.layer(*SKY.annotation_layers["metal1"])).clear()
+        layout.write(str(path))
+
+    monkeypatch.setattr(GridlessEngine, "route", route)
+    monkeypatch.setattr(adapter, "_write_deterministic", lose_labels)
+    with pytest.raises(ValueError, match="cannot override"):
+        adapter.route_learning_layout(original, output, pack=SKY, clay_source=source, via_redundancy=1)
+    report = adapter.route_learning_layout(original, output, pack=SKY, clay_source=source)
+    assert report["engine"]["parameters"]["max_iters"] == 9
+    assert report["engine"]["parameters"]["via_redundancy"] == 2
+    assert report["independent_connectivity"]["passed"] is False
+    assert report["independent_connectivity"]["source_labels_preserved"] is False
+
+
+def test_standalone_gds_uses_registry_for_explicit_pathfinder_options():
+    from clay.learning.routed_layout import _selected_engine
+
+    engine, config = _selected_engine("demo", "sky130", None, "pathfinder", max_iters=11)
+    assert config["name"] == "pathfinder"
+    assert engine.max_iters == config["parameters"]["max_iters"] == 11
+    assert config["parameters"]["widen"] is True

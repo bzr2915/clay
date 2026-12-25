@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+from pathlib import Path
 
 import pytest
 
@@ -80,6 +81,19 @@ def test_profile_fills_only_unset_relations_without_mutating_library():
     assert effects.mirror_pair_proximity == "soft"
     assert effects.net_proximity == "hpwl"
     assert plan.report()["evidence"]["eligible"] is True
+
+
+def test_jku_latch_alone_is_not_a_differential_comparator():
+    path = (Path(__file__).resolve().parents[1] / "data/comparator_learning_v1/test"
+            / "sky130_jku_sar_adc1_adc_comp_latch/spice/adc_comp_latch.sch.spice")
+    text = path.read_text(encoding="utf-8")
+    latch = parse_spice(text, SKY, top="adc_nor_latch")
+    assert comparator_topology_evidence(latch)["cross_coupled_pairs"]
+    with pytest.raises(ValueError, match="topology check failed"):
+        apply_intent_profile(_base_library(), latch, COMPARATOR_GUIDED_V1)
+    full = parse_spice(text, SKY, top="adc_comp_latch")
+    plan = apply_intent_profile(_base_library(), full, COMPARATOR_GUIDED_V1)
+    assert plan.evidence["differential_input_pairs"] == [["x1/XM3", "x1/XM4"]]
 
 
 def test_explicit_user_relations_win_over_profile_defaults():

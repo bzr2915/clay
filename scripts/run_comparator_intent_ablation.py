@@ -145,7 +145,10 @@ def case_library(base: Mapping[str, Any], case_id: str) -> Dict[str, Any]:
         raise KeyError(f"unknown intent case {case_id!r}; expected one of {sorted(INTENT_CASES)}")
     library = copy.deepcopy(dict(base))
     relations = library.setdefault("relations", {})
-    relations.update(copy.deepcopy(INTENT_CASES[case_id]["relations"]))
+    # The guarded profile must go through generate() so that topology and
+    # explicit library choices are honored exactly as in the public CLI.
+    if "profile" not in INTENT_CASES[case_id]:
+        relations.update(copy.deepcopy(INTENT_CASES[case_id]["relations"]))
     return library
 
 
@@ -285,8 +288,7 @@ def _compact_generation(result: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 def case_artefacts_complete(case_dir: Path) -> bool:
-    """Whether a previous run left the two files needed by the summary."""
-    return (case_dir / "generation.json").is_file() and (case_dir / "layout.gds").is_file()
+    return all((case_dir / name).is_file() for name in ("generation.json", "layout.gds", "record.json"))
 
 
 def existing_case_record(
@@ -294,23 +296,29 @@ def existing_case_record(
     output_dir: Path,
     circuit,
     pack,
+    inputs: Mapping[str, Any],
 ) -> Dict[str, Any] | None:
-    """Reconstruct one measured row from completed on-disk artefacts."""
+    """Reuse only verified outputs bound to the requested experiment."""
     case_dir = output_dir / "artefacts" / case_id
     if not case_artefacts_complete(case_dir):
         return None
     gds = case_dir / "layout.gds"
-    result = json.loads((case_dir / "generation.json").read_text(encoding="utf-8"))
-    return {
-        "id": case_id,
-        "status": "PASS",
-        "description": INTENT_CASES[case_id]["description"],
-        "relation_overrides": INTENT_CASES[case_id]["relations"],
-        "seconds": None,
-        "resumed": True,
-        "generation": _compact_generation(result),
-        "measurements": measure_case(gds, circuit, pack),
-    }
+    generation = case_dir / "generation.json"
+    try:
+        record = json.loads((case_dir / "record.json").read_text(encoding="utf-8"))
+        if (record["id"] != case_id or record["status"] != "PASS"
+                or record["inputs"] != inputs
+                or record["generation_sha256"] != _sha256(generation)
+                or record["measurements"]["gds_sha256"] != _sha256(gds)):
+            return None
+        result = json.loads(generation.read_text(encoding="utf-8"))
+        if (result["best"]["verification"]["passed"] is not True
+                or result["netlist"]["sha256"] != inputs["netlist_sha256"]):
+            return None
+        return dict(record, resumed=True, seconds=None, generation=_compact_generation(result),
+                    measurements=measure_case(gds, circuit, pack))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
 
 
 def run_case(
@@ -322,6 +330,7 @@ def run_case(
     quick_seconds: float,
     final_seconds: float,
     workers: int,
+    inputs: Mapping[str, Any],
     log: Callable[..., None] = print,
 ) -> Dict[str, Any]:
     """Generate and measure one intent bundle; exceptions become case failures."""
@@ -332,6 +341,8 @@ def run_case(
     circuit, pack = parse_sample(sample)
     started = time.monotonic()
     try:
+        # A failed replacement must never leave a previous completion marker.
+        (case_dir / "record.json").unlink(missing_ok=True)
         result = generate(
             sample["netlist"],
             sample["pdk"],
@@ -344,18 +355,27 @@ def run_case(
             workers=workers,
             objective="area",
             search_symmetry=False,
+            intent_profile=INTENT_CASES[case_id].get("profile"),
             log=log,
         )
+        if result["best"]["verification"]["passed"] is not True:
+            raise ValueError("placement verification failed")
+        if result["netlist"]["sha256"] != inputs["netlist_sha256"]:
+            raise ValueError("netlist changed during generation")
         elapsed = time.monotonic() - started
         (case_dir / "generation.json").write_text(
             json.dumps(result, indent=2, ensure_ascii=False, default=str),
             encoding="utf-8",
         )
+        requested = INTENT_CASES[case_id]["relations"]
+        applied = result.get("intent_profile", {}).get("applied_relations", requested)
         record = {
             "id": case_id,
             "status": "PASS",
+            "inputs": inputs,
+            "generation_sha256": _sha256(case_dir / "generation.json"),
             "description": INTENT_CASES[case_id]["description"],
-            "relation_overrides": INTENT_CASES[case_id]["relations"],
+            "relation_overrides": {key: requested[key] for key in applied},
             "seconds": elapsed,
             "generation": _compact_generation(result),
             "measurements": measure_case(gds, circuit, pack),
@@ -562,7 +582,7 @@ def parse_args(argv: Iterable[str] | None = None):
     parser.add_argument(
         "--resume",
         action="store_true",
-        help="reuse any selected case that already has generation.json and layout.gds",
+        help="reuse verified cases with matching inputs, settings and output digests",
     )
     parser.add_argument("--dry-run", action="store_true", help="print the selected cases and exit")
     return parser.parse_args(argv)
@@ -578,16 +598,28 @@ def main(argv: Iterable[str] | None = None) -> int:
         for case_id in selected:
             print(f"{case_id}: {INTENT_CASES[case_id]['description']}")
         return 0
-    if args.output.exists() and not args.force:
+    if args.output.exists() and not (args.force or args.resume):
         raise SystemExit(f"output directory already exists: {args.output}; pass --force to append/replace")
     args.output.mkdir(parents=True, exist_ok=True)
     sample = _resolve_sample(args.contract, args.sample)
     base_library = json.loads(args.library.read_text(encoding="utf-8"))
     circuit, pack = parse_sample(sample)
+    inputs = {
+        "contract_sha256": _sha256(args.contract),
+        "sample": args.sample,
+        "netlist_sha256": _sha256(Path(sample["netlist"])),
+        "library_sha256": _sha256(args.library),
+        "deck_sha256": pack.deck_sha256,
+        "quick_seconds": args.quick_seconds,
+        "final_seconds": args.final_seconds,
+        "workers": args.workers,
+        "script_sha256": _sha256(Path(__file__)),
+    }
     cases = []
     for case_id in selected:
         print(f"== {case_id}")
-        record = existing_case_record(case_id, args.output, circuit, pack) if args.resume else None
+        case_inputs = dict(inputs, case=INTENT_CASES[case_id])
+        record = existing_case_record(case_id, args.output, circuit, pack, case_inputs) if args.resume else None
         if record is not None:
             print(f"   reused completed artefacts ({record['seconds']})")
         else:
@@ -599,6 +631,7 @@ def main(argv: Iterable[str] | None = None) -> int:
                 quick_seconds=args.quick_seconds,
                 final_seconds=args.final_seconds,
                 workers=args.workers,
+                inputs=case_inputs,
             )
         if record.get("resumed"):
             print(f"   {record['status']} (reused completed artefacts)")

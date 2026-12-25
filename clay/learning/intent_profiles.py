@@ -58,11 +58,13 @@ def _cross_coupled_mos_pairs(circuit) -> list[tuple[str, str]]:
 
 
 def _input_diff_pairs(circuit, excluded: set[str]) -> list[tuple[str, str]]:
-    """Common-source same-polarity MOS pairs with two distinct declared gate ports."""
+    """Require a shared internal source, excluding rail-tied logic branches."""
     ports = set(getattr(circuit, "ports", ()))
     mos = sorted(
         (d for d in circuit.devices
-         if d.cls == "mos" and d.net("s") != d.net("d") and d.name not in excluded),
+         if d.cls == "mos" and d.name not in excluded
+         and d.net("s") not in ports and d.net("s") != d.net("b")
+         and d.net("s") != d.net("d")),
         key=lambda d: d.name,
     )
     pairs = []
@@ -94,7 +96,7 @@ def comparator_topology_evidence(circuit) -> Dict[str, Any]:
         "differential_input_pairs": [list(pair) for pair in inputs],
         "rule": (
             "requires a common-source MOS pair with reciprocal drain-to-gate "
-            "coupling plus a separate common-source same-polarity MOS pair "
+            "coupling plus a separate same-polarity MOS pair with a shared internal non-body source "
             "whose distinct gates are declared circuit ports"
         ),
     }

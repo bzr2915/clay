@@ -22,14 +22,15 @@ def main(argv=None) -> int:
     parser.add_argument("--report", type=Path)
     parser.add_argument("--pdk", default="sky130_1v8")
     parser.add_argument("--route-pdk", default="sky130")
-    parser.add_argument("--engine", choices=("gridless", "pathfinder"), default="gridless")
-    parser.add_argument("--time-budget", type=float, default=300.0)
-    parser.add_argument("--max-iters", type=int, default=16)
-    parser.add_argument("--via-redundancy", type=int, default=1)
-    parser.add_argument("--max-expansions", type=int, default=2_000_000)
-    parser.add_argument("--expansion-cap", type=int, default=32_000_000)
-    parser.add_argument("--prefer-target-search", action="store_true")
-    parser.add_argument("--allow-single-via-escape", action="store_true")
+    parser.add_argument("--clay-source", type=Path, help="use the GDS top cell's declared routing policy")
+    parser.add_argument("--engine", choices=("gridless", "pathfinder"))
+    parser.add_argument("--time-budget", type=float)
+    parser.add_argument("--max-iters", type=int)
+    parser.add_argument("--via-redundancy", type=int)
+    parser.add_argument("--max-expansions", type=int)
+    parser.add_argument("--expansion-cap", type=int)
+    parser.add_argument("--prefer-target-search", action="store_true", default=None)
+    parser.add_argument("--allow-single-via-escape", action="store_true", default=None)
     parser.add_argument("--envelope-margin-nm", type=int, default=1500)
     parser.add_argument("--ring-fanout-threshold", type=int, default=0,
                         help="0 disables experimental automatic met4 rings")
@@ -45,6 +46,7 @@ def main(argv=None) -> int:
             args.output,
             pack=pack,
             pdk_id=args.route_pdk,
+            clay_source=args.clay_source,
             engine_name=args.engine,
             time_budget_sec=args.time_budget,
             max_iters=args.max_iters,
@@ -76,7 +78,10 @@ def main(argv=None) -> int:
 
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-    passed = bool(report["search"]["success"] and report["independent_connectivity"]["passed"])
+    search = report["search"]
+    passed = bool(search["success"] and not search["shorts"] and not search["unsatisfied"]
+                  and search["connected_nets"] == search["net_count"]
+                  and report["independent_connectivity"]["passed"])
     print(
         f"routing={'PASS' if passed else 'FAIL'} "
         f"connected={report['search']['connected_nets']}/{report['search']['net_count']} "

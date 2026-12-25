@@ -32,7 +32,8 @@ The script changes only relation-intent bundles on the open JKU comparator and
 reports area, a terminal-label-bbox HPWL proxy, local verification, and the
 coordinator's proof scope. It writes large per-case GDS/certificate artefacts
 under an ignored directory and keeps `summary.json` plus `RESULTS_zh.md` as the
-portable report. Use `--resume` to reuse completed per-case artefacts. This
+portable report. Use `--resume` to reuse verified cases when the sample,
+netlist, library, deck, settings and saved output hashes match. This
 experiment is not routed-layout, DRC, LVS, PEX, or electrical validation.
 
 For an opt-in, topology-guarded placement profile on dynamically latched comparators:
@@ -44,7 +45,8 @@ python -m clay.learning.circuit_cli generate \
 ```
 
 `comparator_guided_v1` refuses circuits without both a cross-coupled MOS
-regeneration pair and a separate differential input pair. It fills only unset
+regeneration pair and a separate differential input pair sharing an internal
+source distinct from their body connections. It fills only unset
 relations: common-centroid finger ordering, soft symmetric-pair proximity, and
 local-net HPWL. Explicit decisions already present in the library are preserved;
 the default library and default generation path are unchanged.
@@ -64,12 +66,20 @@ PathFinder engine, and independently audits final-GDS connectivity:
 
 ```bash
 python scripts/route_learning_gds.py \
-    --source-gds work/placed.gds --output work/routed.gds
+    --source-gds work/placed.gds --output work/routed.gds \
+    --engine gridless --time-budget 300
 
 python scripts/run_sky130_magic_signoff.py \
     --layout work/routed.gds --schematic work/reference.spice \
     --work-dir work/signoff --mode both --expand-mos-fingers
 ```
+
+For an existing Clay policy, pass `--clay-source design.clay` in place of engine
+options. The GDS top must match the source cell and PDK. Standalone GDS runs
+use the selected engine's registry defaults for unspecified options. The v2
+report records the resolved configuration and the reopened GDS audit. Give
+Magic a fresh work directory and select the top with `--cell`. LVS requires
+top-level labels for the schematic ports and rejects property errors.
 
 Full JKU routing is not yet converged; the physical-signoff report records the
 tested engine settings and exact open/short results. The older ablation table

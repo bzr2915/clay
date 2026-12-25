@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -38,7 +39,7 @@ def _run(argv: list[str], *, log: Path, timeout: int) -> int:
     return int(proc.returncode)
 
 
-def _magic_script(cell: str, *, mode: str) -> str:
+def _magic_script(cell: str, *, mode: str, ports: tuple[str, ...] = ()) -> str:
     head = (
         "crashbackups stop\n"
         "gds read /work/layout.gds\n"
@@ -67,11 +68,17 @@ puts "MAGIC_DRC_COUNT=$count"
 quit -noprompt
 """
     flat = f"{cell}_flat_signoff"
+    if any(not re.fullmatch(r"[a-zA-Z0-9_./:+!\[\]-]+", p) for p in ports):
+        raise ValueError("unsupported port identifier")
+    # GDS text labels do not by themselves declare Magic ports.
+    declare = "".join(f"findlabel {{{port}}}\nport make {i}\n" for i, port in enumerate(ports, 1))
     return head + f"""flatten {flat}
 load {flat}
 cellname delete {cell}
 cellname rename {flat} {cell}
 select top cell
+box 0 0 0 0
+{declare}select top cell
 extract path /work/lvs_extract
 extract no capacitance
 extract no coupling
@@ -102,7 +109,16 @@ def _parse_drc(path: Path) -> dict:
                 categories[current] = categories.get(current, 0) + 1
         else:
             current = line
-    return {"pass": count == 0, "count": count, "by_category": categories}
+    return {"pass": count == 0 and not categories, "count": count, "by_category": categories}
+
+
+def _lvs_matched(log: str, report: str) -> bool:
+    """Topology alone can match even when Netgen reports wrong widths."""
+    text = log + "\n" + report
+    return (re.search(r"(?m)^NETGEN_UNIQUE=1\s*$", log) is not None
+            and ("Circuits match uniquely." in report or "Netlists match uniquely." in report)
+            and "Cell pin lists are equivalent." in report
+            and not re.search(r"property errors|do not match|failed pin matching|disconnected pin", text, re.I))
 
 
 def _expanded_reference_text(path: Path, *, cell: str, pdk: str) -> str:
@@ -149,11 +165,24 @@ def run_signoff(
     expand_mos_fingers: bool = False,
     pdk: str = "sky130_1v8",
 ) -> dict:
+    import klayout.db as db
+    from clay.learning.circuit_library import sha256
+
+    if not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]*", cell):
+        raise ValueError("unsupported cell identifier")
+    if mode not in ("drc", "lvs", "both") or pdk != "sky130_1v8":
+        raise ValueError("invalid mode or unsupported SKY130 pack")
     work_dir.mkdir(parents=True, exist_ok=True)
+    if any(work_dir.iterdir()):
+        raise ValueError("signoff requires an empty work directory to exclude stale reports")
     layout_copy = work_dir / "layout.gds"
     schematic_copy = work_dir / "reference.spice"
     if layout.resolve() != layout_copy.resolve():
         shutil.copyfile(layout, layout_copy)
+    gds = db.Layout()
+    gds.read(str(layout_copy))
+    if not any(top.name == cell and not top.bbox().empty() for top in gds.top_cells()):
+        raise ValueError("requested cell is not a nonempty GDS top")
     if expand_mos_fingers:
         schematic_copy.write_text(
             _expanded_reference_text(schematic, cell=cell, pdk=pdk),
@@ -163,11 +192,13 @@ def run_signoff(
         shutil.copyfile(schematic, schematic_copy)
     work_dir = work_dir.resolve()
     mount = f"{_docker_mount(work_dir)}:/work"
-    base = ["docker", "run", "--rm", "-v", mount, IMAGE, "--skip"]
+    base = ["docker", "run", "--rm", "--network", "none", "-v", mount, IMAGE, "--skip"]
     receipt = {
         "schema": "clay.sky130-magic-signoff/v1",
         "cell": cell,
         "layout": str(layout),
+        "layout_sha256": sha256(layout_copy),
+        "reference_sha256": sha256(schematic_copy),
         "schematic": str(schematic),
         "reference_expanded_mos_fingers": bool(expand_mos_fingers),
         "tool_image": IMAGE,
@@ -184,16 +215,38 @@ def run_signoff(
         )
         parsed = _parse_drc(work_dir / "magic_drc.txt")
         parsed["exit_code"] = code
-        parsed["status"] = "PASS" if code == 0 and parsed["pass"] else "FAIL"
+        log = (work_dir / "magic_drc.log").read_text(encoding="utf-8")
+        parsed["pass"] = bool(code == 0 and parsed["pass"] and re.search(r"(?m)^MAGIC_DRC_COUNT=0\s*$", log))
+        parsed["status"] = "PASS" if parsed["pass"] else "FAIL"
         receipt["drc"] = parsed
     if mode in ("lvs", "both"):
+        from clay.learning.netlist import parse_spice
+        from clay.pdk.semantic import get_pack
+
+        circuit = parse_spice(schematic.read_text(encoding="utf-8"), get_pack(pdk), top=cell)
+        top = gds.cell(cell)
+        labels = {shape.text.string for i in gds.layer_indices()
+                  for shape in top.shapes(i).each() if shape.is_text()}
+        if not circuit.ports or set(circuit.ports) - labels:
+            receipt["lvs"] = {"status": "FAIL", "error": "missing GDS port labels",
+                              "missing": sorted(set(circuit.ports) - labels)}
+            return receipt
+        extract_dir = work_dir / "lvs_extract"
+        extract_dir.mkdir()
         tcl = work_dir / "lvs.tcl"
-        tcl.write_text(_magic_script(cell, mode="lvs"), encoding="utf-8")
+        tcl.write_text(_magic_script(cell, mode="lvs", ports=circuit.ports), encoding="utf-8")
         extract_code = _run(
             base + ["magic", "-dnull", "-noconsole", "-rcfile", MAGIC_RC, "/work/lvs.tcl"],
             log=work_dir / "magic_lvs_extract.log",
             timeout=timeout,
         )
+        extracted = extract_dir / f"{cell}.lvs.spice"
+        extract_log = (work_dir / "magic_lvs_extract.log").read_text(encoding="utf-8")
+        if (extract_code != 0 or "MAGIC_LVS_EXTRACT_COMPLETE" not in extract_log
+                or not extracted.is_file() or not extracted.stat().st_size):
+            receipt["lvs"] = {"status": "FAIL", "magic_extract_exit_code": extract_code,
+                              "error": "Magic extraction incomplete"}
+            return receipt
         netgen_tcl = (
             f"lvs {{/work/lvs_extract/{cell}.lvs.spice {cell}}} "
             f"{{/work/reference.spice {cell}}} "
@@ -209,10 +262,7 @@ def run_signoff(
         )
         output_path = work_dir / "netgen_lvs.out"
         output = output_path.read_text(encoding="utf-8", errors="replace") if output_path.is_file() else ""
-        unique = (
-            "NETGEN_UNIQUE=1" in (work_dir / "netgen.log").read_text(encoding="utf-8", errors="replace")
-            and ("Circuits match uniquely." in output or "Netlists match uniquely" in output)
-        )
+        unique = _lvs_matched((work_dir / "netgen.log").read_text(encoding="utf-8"), output)
         receipt["lvs"] = {
             "status": "PASS" if extract_code == 0 and netgen_code == 0 and unique else "FAIL",
             "magic_extract_exit_code": extract_code,

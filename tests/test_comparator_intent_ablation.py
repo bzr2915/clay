@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import importlib.util
+import json
 from pathlib import Path
 import sys
 
@@ -142,6 +143,52 @@ def test_default_matrix_covers_independent_intent_families():
 def test_incomplete_artefact_directory_is_not_treated_as_resumable():
     missing = ROOT / "data" / "does-not-exist-for-resume-test"
     assert not ablation.case_artefacts_complete(missing)
+
+
+def test_resume_binds_inputs_settings_and_verified_outputs(tmp_path, monkeypatch):
+    netlist = tmp_path / "example.spice"
+    netlist.write_text("* initial")
+    contract = tmp_path / "contract.json"
+    sample = dict(id="sample", pdk="sky130_1v8", split="test", netlist=netlist.name)
+    contract.write_text(json.dumps({"samples": [sample]}))
+    library = tmp_path / "library.json"
+    library.write_text(json.dumps(_library()))
+    out = tmp_path / "out"
+    calls = []
+    verified = True
+
+    def generate(netlist, pdk, library, gds, **kwargs):
+        calls.append(kwargs)
+        gds.write_bytes(b"generated")
+        return {"netlist": {"sha256": ablation._sha256(Path(netlist))},
+                "best": {"verification": {"passed": verified}}}
+
+    monkeypatch.setattr(ablation, "generate", generate)
+    monkeypatch.setattr(ablation, "parse_sample", lambda s: (None, get_pack(s["pdk"])))
+    monkeypatch.setattr(ablation, "_compact_generation", lambda r: {
+        "area_nm2": 100, "verification_passed": r["best"]["verification"]["passed"]})
+    monkeypatch.setattr(ablation, "measure_case", lambda p, *a: {"gds_sha256": ablation._sha256(p)})
+    monkeypatch.setattr(ablation, "markdown_summary", lambda s: "")
+    monkeypatch.setattr(ablation, "add_baseline_deltas", lambda rows: None)
+    args = ["--contract", str(contract), "--library", str(library), "--sample", "sample",
+            "--cases", "comparator_guided", "--output", str(out), "--resume"]
+    assert ablation.main(args) == ablation.main(args) == 0
+    assert len(calls) == 1
+    assert calls[0]["intent_profile"] == COMPARATOR_GUIDED_V1
+    netlist.write_text("* changed")
+    assert ablation.main(args) == 0 and len(calls) == 2
+    library.write_text(json.dumps(dict(_library(), version=2)))
+    assert ablation.main(args) == 0 and len(calls) == 3
+    args.extend(["--workers", "2"])
+    assert ablation.main(args) == 0 and len(calls) == 4
+    case = out / "artefacts" / "comparator_guided"
+    for i, name in enumerate(("generation.json", "layout.gds", "record.json"), 5):
+        (case / name).write_bytes(b"corrupt")
+        assert ablation.main(args) == 0 and len(calls) == i
+    verified = False
+    netlist.write_text("* failed")
+    assert ablation.main(args) == 1
+    assert ablation.main(args) == 1 and len(calls) == 9
 
 
 def test_display_path_is_repository_relative_and_portable():

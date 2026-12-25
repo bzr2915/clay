@@ -20,12 +20,14 @@ import klayout.db as db
 from clay.layout.route.constraints import RouteConstraint, TrunkLayer
 from clay.layout.route.engine import Obstacle, Pin, RoutedCell
 from clay.layout.route.emit_gds import emit_routed_gds
-from clay.layout.route.engine_gridless import GridlessEngine
-from clay.layout.route.engine_pathfinder import PathFinderEngine
+from clay.layout.policy import policy_for_cell
+from clay.layout.route.canonical_input_capture import route_engine_configuration
+from clay.layout.route.engine_registry import route_engine_from_policy
 from clay.layout.tech import LayoutTech
+from clay.learning.circuit_library import sha256
 
 
-SCHEMA = "clay.learning-routed-layout.v1"
+SCHEMA = "clay.learning-routed-layout.v2"
 Rect = Tuple[int, int, int, int]
 LayerKey = Tuple[int, int]
 
@@ -193,6 +195,8 @@ def prepare_layout_for_routing(
     tech: LayoutTech,
 ) -> RoutingPreparation:
     """Add legal access landings to a fresh layout and extract router inputs."""
+    if layout.dbu != 0.001:
+        raise ValueError("learning GDS requires a 1 nm dbu")
     if layout.top_cell() is None:
         raise ValueError("layout has no top cell")
     top = layout.top_cell()
@@ -430,20 +434,19 @@ def connectivity_audit(layout: db.Layout, pack, tech: LayoutTech) -> Dict[str, A
 
     label_keys = [pack.annotation_layers["metal1"]] + [tech.label_key(n) for n, _ in router_metals]
     labels = _texts(layout, label_keys)
-    labels_by_layer_number: dict[int, list[tuple[str, int, int]]] = defaultdict(list)
-    for net, x, y, key in labels:
-        labels_by_layer_number[key[0]].append((net, x, y))
+    conductors = {key[0]: key for key in layers}
     node_nets: dict[int, set[str]] = defaultdict(set)
     unresolved = []
     label_count = 0
-    for key in layers:
-        for node in per_layer.get(key, []):
-            found = _labels_in(polygons[node][1], labels_by_layer_number.get(key[0], []))
-            for net, _, _ in found:
-                node_nets[uf.find(node)].add(net)
-                label_count += 1
-            if found and any(polygons[node][1].inside(db.Point(x, y)) is False for _, x, y in found):
-                unresolved.append({"layer": list(key), "net_labels": [n for n, _, _ in found]})
+    for net, x, y, key in labels:
+        point = db.Point(x, y)
+        roots = {uf.find(node) for node in per_layer.get(conductors.get(key[0]), ())
+                 if polygons[node][1].inside(point)}
+        if not net or len(roots) != 1:
+            unresolved.append({"layer": list(key), "net": net, "point": [x, y]})
+            continue
+        node_nets[roots.pop()].add(net)
+        label_count += 1
 
     root_nets: dict[int, set[str]] = defaultdict(set)
     for node, nets in node_nets.items():
@@ -463,7 +466,7 @@ def connectivity_audit(layout: db.Layout, pack, tech: LayoutTech) -> Dict[str, A
         "open_nets": opens,
         "shorts": shorts,
         "unresolved_labels": unresolved,
-        "passed": not opens and not shorts and not unresolved,
+        "passed": bool(label_count) and not opens and not shorts and not unresolved,
         "component_count": len({uf.find(i) for i in range(len(polygons))}),
     }
 
@@ -496,32 +499,82 @@ def _wire_metrics(routed: RoutedCell) -> Dict[str, Any]:
     }
 
 
+def _selected_engine(cell_name, pdk_id, clay_source, engine_name, **options):
+    """Resolve an existing cell policy or a standalone GDS experiment declaration."""
+    params = {k: v for k, v in options.items() if v is not None}
+    if clay_source is not None:
+        from clay.parser import parse_clay_file
+
+        if engine_name is not None or params:
+            raise ValueError("engine options cannot override a Clay source policy")
+        doc = parse_clay_file(str(clay_source))
+        cell, = [c for c in doc.cell_defs if c.local_name == cell_name]
+        if (getattr(cell.flow_decl, "pdk", None) or doc.pdk_id) != pdk_id:
+            raise ValueError("source and routing PDK differ")
+    else:
+        from clay.ir import CellDef, ClayFile, ParsedFlowDecl, ParsedPolicyDecl, Spec
+
+        # Standalone learned placements have no Clay cell or embedded policy.
+        # Lower the requested diagnostic settings through the same registry.
+        decl = ParsedPolicyDecl("learning_gds", route_policy=dict(engine=engine_name or "gridless", **params))
+        cell = CellDef(cell_name, [], {}, Spec([]), flow_decl=ParsedFlowDecl(pdk=pdk_id, policy_ref=decl.name))
+        doc = ClayFile(None, pdk_id, cell_defs=[cell], policies={decl.name: decl})
+    policy = policy_for_cell(doc, cell)
+    if policy.route_engine not in ("gridless", "pathfinder"):
+        raise ValueError("learning GDS requires a gridless or pathfinder route policy")
+    engine = route_engine_from_policy(policy)
+    return engine, route_engine_configuration(engine)
+
+
 def route_learning_layout(
     source_gds: Path,
     output_gds: Path,
     *,
     pack,
     pdk_id: str = "sky130",
-    time_budget_sec: float = 120.0,
-    max_iters: int = 12,
-    via_redundancy: int = 1,
+    clay_source: Path | None = None,
+    time_budget_sec: float | None = None,
+    max_iters: int | None = None,
+    via_redundancy: int | None = None,
     envelope_margin_nm: int = 2000,
     constraints: Sequence[RouteConstraint] = (),
     trunk_layers_by_fanout: bool = False,
-    engine_name: str = "gridless",
+    engine_name: str | None = None,
     high_fanout_ring_threshold: int = 0,
-    max_expansions: int = 2_000_000,
-    expansion_cap: int = 32_000_000,
-    prefer_target_search: bool = False,
-    allow_single_via_escape: bool = False,
+    max_expansions: int | None = None,
+    expansion_cap: int | None = None,
+    prefer_target_search: bool | None = None,
+    allow_single_via_escape: bool | None = None,
 ) -> Dict[str, Any]:
     """Route all labelled learning terminals and write the merged GDS."""
     source_gds = Path(source_gds)
     output_gds = Path(output_gds)
+    route_only = output_gds.with_name(output_gds.stem + ".routes.gds")
+    if source_gds.resolve() in (route_only.resolve(), output_gds.resolve()):
+        raise ValueError("routing outputs must be distinct from the input GDS")
+    tech = LayoutTech.resolve(pdk_id)
+    first_metal = pack.cut_stack.get("cut2", ("metal1",))[-1]
+    if tuple(pack.layers[first_metal]) != tuple(tech.metal_key(1)):
+        raise ValueError("learning terminal stack and routing PDK differ")
+    source_digest = sha256(source_gds)
+    policy_digest = sha256(clay_source) if clay_source else None
     layout = db.Layout()
     layout.read(str(source_gds))
-    tech = LayoutTech.resolve(pdk_id)
+    engine, config = _selected_engine(
+        layout.top_cell().name, pdk_id, clay_source, engine_name,
+        time_budget_sec=time_budget_sec, max_iters=max_iters, via_redundancy=via_redundancy,
+        max_expansions=max_expansions, expansion_cap=expansion_cap,
+        prefer_target_search=prefer_target_search, allow_single_via_escape=allow_single_via_escape,
+        trunk_layers=True if engine_name == "pathfinder" and trunk_layers_by_fanout else None,
+    )
+    engine_name = config["name"]
+    if engine_name == "pathfinder" and (high_fanout_ring_threshold or (clay_source and trunk_layers_by_fanout)):
+        raise ValueError("unsupported PathFinder policy override")
+    label_keys = [pack.annotation_layers["metal1"]] + [tech.label_key(n) for n, _ in _routable_metals(tech)]
+    source_labels = _texts(layout, label_keys)
     prepared = prepare_layout_for_routing(layout, pack, tech)
+    if not prepared.pins_by_net:
+        raise ValueError("no labelled routing terminals")
     rails: Dict[str, list[tuple[LayerKey, tuple[float, float, float, float]]]] = {}
     rail_report: Dict[str, Any] = {"nets": {}, "threshold": high_fanout_ring_threshold}
     if engine_name == "gridless" and high_fanout_ring_threshold > 0:
@@ -537,24 +590,6 @@ def route_learning_layout(
         bbox.right + margin,
         bbox.top + margin,
     )
-    if engine_name == "gridless":
-        engine = GridlessEngine(
-            time_budget_sec=float(time_budget_sec),
-            max_iters=int(max_iters),
-            via_redundancy=int(via_redundancy),
-            max_expansions=int(max_expansions),
-            expansion_cap=int(expansion_cap),
-            prefer_target_search=bool(prefer_target_search),
-            allow_single_via_escape=bool(allow_single_via_escape),
-        )
-    elif engine_name == "pathfinder":
-        engine = PathFinderEngine(
-            widen=True,
-            trunk_layers=bool(trunk_layers_by_fanout),
-            max_iters=int(max_iters),
-        )
-    else:
-        raise ValueError(f"unknown routing engine {engine_name!r}; expected gridless or pathfinder")
     route_constraints = list(constraints)
     if engine_name == "gridless" and trunk_layers_by_fanout:
         for net, pins in prepared.pins_by_net.items():
@@ -578,7 +613,6 @@ def route_learning_layout(
     )
     elapsed = time.monotonic() - started
     output_gds.parent.mkdir(parents=True, exist_ok=True)
-    route_only = output_gds.with_name(output_gds.stem + ".routes.gds")
     emit_routed_gds(routed, str(route_only), cell_name=layout.top_cell().name + "_routes")
     additions = db.Layout()
     additions.read(str(route_only))
@@ -592,21 +626,23 @@ def route_learning_layout(
         layout.top_cell().shapes(boundary_idx).insert(final_box)
     _write_deterministic(layout, output_gds)
 
-    independent = connectivity_audit(layout, pack, tech)
+    final = db.Layout()
+    final.read(str(output_gds))
+    independent = connectivity_audit(final, pack, tech)
+    independent["source_labels_preserved"] = source_labels == _texts(final, label_keys)
+    independent["passed"] &= independent["source_labels_preserved"]
+    if sha256(source_gds) != source_digest or (clay_source and sha256(clay_source) != policy_digest):
+        raise ValueError("routing inputs changed during execution")
     report = {
         "schema": SCHEMA,
         "pdk": pdk_id,
         "source_gds": str(source_gds),
+        "source_sha256": source_digest,
+        "policy_source_sha256": policy_digest,
         "output_gds": str(output_gds),
+        "output_sha256": sha256(output_gds),
         "engine": {
-            "name": type(engine).__name__,
-            "time_budget_sec": float(time_budget_sec) if engine_name == "gridless" else None,
-            "max_iters": int(max_iters),
-            "via_redundancy": int(via_redundancy) if engine_name == "gridless" else None,
-            "max_expansions": int(max_expansions) if engine_name == "gridless" else None,
-            "expansion_cap": int(expansion_cap) if engine_name == "gridless" else None,
-            "prefer_target_search": bool(prefer_target_search) if engine_name == "gridless" else None,
-            "allow_single_via_escape": bool(allow_single_via_escape) if engine_name == "gridless" else None,
+            **config,
             "trunk_layers_by_fanout": bool(trunk_layers_by_fanout),
             "elapsed_seconds": elapsed,
         },
