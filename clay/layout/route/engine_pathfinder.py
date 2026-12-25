@@ -2444,8 +2444,9 @@ class PathFinderEngine(MazeRouteEngine):
         native_grid=None,
         net_to_id: Optional[Dict[str, int]] = None,
     ) -> Dict[str, List[LayerPolygon]]:
-        """Promote pins trapped on a snapped metal layer via an exact-pin-center
-        ``M_k -> V_k -> M_{k+1}`` riser when foreign clearance holds at ``(px, py)``.
+        """Try a riser at the pin centre, then the ends of its own metal strap.
+
+        Preserve the original terminal and require clearance on both layers and the cut.
         """
         from clay.layout.route.emit_gds import pdk_manufacturing_grid_nm
 
@@ -2617,32 +2618,53 @@ class PathFinderEngine(MazeRouteEngine):
 
                 cx_hi, cy_hi = grid.cell_xy(ix_hi, iy_hi)
                 mw_hi_h = _ceil_g((mw_hi + 1) // 2)
-                lo_box = (px - lo_h, py - lo_h, px + lo_h, py + lo_h)
-                cut_box = (px - cut_h, py - cut_h, px + cut_h, py + cut_h)
-                hi_box = (
-                    _floor_g(min(px - hi_pad_h, cx_hi - mw_hi_h)),
-                    _floor_g(min(py - hi_pad_h, cy_hi - mw_hi_h)),
-                    _ceil_g(max(px + hi_pad_h, cx_hi + mw_hi_h)),
-                    _ceil_g(max(py + hi_pad_h, cy_hi + mw_hi_h)),
-                )
-                if not (_box_in_env(lo_box) and _box_in_env(hi_box)):
-                    continue
-                if not _obs_clear(lo_box, obs_by_gi.get(gi, ()), ms_lo, net):
-                    continue
-                if not _obs_clear(hi_box, obs_by_gi.get(gi + 1, ()), ms_hi, net):
-                    continue
-                net_mim = mim_active_by_net.get(net, {})
-                if not _mim_clear(lo_box, net_mim.get(gi, ())):
-                    continue
-                if not _mim_clear(hi_box, net_mim.get(gi + 1, ())):
-                    continue
-                if not _via_clear(
-                    cut_box,
-                    via_obs_by_gi.get(gi, ()),
-                    int(vsp),
-                    net,
-                    mim_forbidden_cut_by_gi.get(gi, ()),
-                ):
+                # A rail-shaped terminal can have a blocked centre and a clear
+                # end. Keep the upper route target and the original probe fixed.
+                # The offset cut must sit on the very same owned rectangle.
+                sites = [(px, py)]
+                if trapped and not p.requires_wire_endpoint and p.terminal_binding is None:
+                    for x0, y0, x1, y1, owner in obs_by_gi.get(gi, ()):
+                        if owner != net:
+                            continue
+                        left, bottom, right, top = (
+                            int(round(v * _NM_PER_UM)) for v in (x0, y0, x1, y1)
+                        )
+                        if not (left <= px <= right and bottom <= py <= top):
+                            continue
+                        if right - left >= 2 * lo_h and bottom + cut_h <= py <= top - cut_h:
+                            sites.extend([(_ceil_g(left + lo_h), py), (_floor_g(right - lo_h), py)])
+                        if top - bottom >= 2 * lo_h and left + cut_h <= px <= right - cut_h:
+                            sites.extend([(px, _ceil_g(bottom + lo_h)), (px, _floor_g(top - lo_h))])
+                for vx, vy in dict.fromkeys(sites):
+                    lo_box = (vx - lo_h, vy - lo_h, vx + lo_h, vy + lo_h)
+                    cut_box = (vx - cut_h, vy - cut_h, vx + cut_h, vy + cut_h)
+                    hi_box = (
+                        _floor_g(min(vx - hi_pad_h, cx_hi - mw_hi_h)),
+                        _floor_g(min(vy - hi_pad_h, cy_hi - mw_hi_h)),
+                        _ceil_g(max(vx + hi_pad_h, cx_hi + mw_hi_h)),
+                        _ceil_g(max(vy + hi_pad_h, cy_hi + mw_hi_h)),
+                    )
+                    if not (_box_in_env(lo_box) and _box_in_env(hi_box)):
+                        continue
+                    if not _obs_clear(lo_box, obs_by_gi.get(gi, ()), ms_lo, net):
+                        continue
+                    if not _obs_clear(hi_box, obs_by_gi.get(gi + 1, ()), ms_hi, net):
+                        continue
+                    net_mim = mim_active_by_net.get(net, {})
+                    if not _mim_clear(lo_box, net_mim.get(gi, ())):
+                        continue
+                    if not _mim_clear(hi_box, net_mim.get(gi + 1, ())):
+                        continue
+                    if not _via_clear(
+                        cut_box,
+                        via_obs_by_gi.get(gi, ()),
+                        int(vsp),
+                        net,
+                        mim_forbidden_cut_by_gi.get(gi, ()),
+                    ):
+                        continue
+                    break
+                else:
                     continue
 
                 pins[idx] = p_promoted

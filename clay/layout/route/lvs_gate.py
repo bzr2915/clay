@@ -1402,6 +1402,21 @@ def _heal_same_net_m1_extras(
             continue
         own_by_net[net] = reg.dup()
         interface = kdb.Region()
+        # A routed via can face a distant part of a long source strap,
+        # outside the local collar around its pin. Only bridge an actual
+        # spacing error between a seeded device edge and a routed edge.
+        # Projection gives the shared span, without the Euclidean end caps.
+        if seeded is not None and min_w > 0:
+            gaps = reg.isolated_check(s, False, kdb.Region.Projection)
+            if not gaps.is_empty():
+                contacts = seeded.separation_check(
+                    routed_m1_full, s, False, kdb.Region.Projection
+                ).polygons(0)
+                for pair in gaps.each():
+                    box = pair.bbox()
+                    if (not box.empty() and max(box.width(), box.height()) >= min_w
+                            and (kdb.Region(box) - contacts).is_empty()):
+                        reg.insert(box)
         # COLLAR each terminal junction: the routed landing pad / wire (on the routing
         # grid, often the wider via-enclosure width) and the device-terminal M1 (off the
         # routing grid, min-width) are offset, so one OVERHANGS the other as a sub-min-

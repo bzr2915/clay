@@ -306,6 +306,7 @@ def place_envelope_min(
     # been monkeypatched by a diagnostic test.
     if (
         effective_backend == "auto"
+        and not _ATOMIC_OBSERVATION.get()
         and native_cross_row_inventory is None
         and not native_row_frames
         and not native_group_phases
