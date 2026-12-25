@@ -305,6 +305,98 @@ def _build_conservative_free_regions(
     return F_wire, F_via
 
 
+def _unique_straight_stem(rect, free, centers, half, pad, grid):
+    """Return a guide when only one straight track leads from a bar to a via.
+
+    Free regions encode integer *centers* as unit boxes. Require positive
+    overlap with the source bar and check the entire run, including both
+    endpoints. A bend or a different escape may still be possible.
+    """
+    if centers.is_empty():
+        return None
+    left, bottom, right, top = rect
+    if right - left > top - bottom:
+        transpose = db.Trans(db.Trans.M45)
+        stem = _unique_straight_stem(
+            (bottom, left, top, right), free.transformed(transpose),
+            centers.transformed(transpose), half, pad, grid,
+        )
+        return None if stem is None else (stem[1], stem[0], stem[3], stem[2])
+    if right - left >= 2 * pad or top - bottom <= 2 * max(pad, half):
+        return None
+    if not (centers & db.Region(db.Box(left - pad + 1, bottom - pad + 1,
+                                       right + pad, top + pad))).is_empty():
+        return None
+    lo = (left - half) // grid * grid + grid
+    hi = right + half
+    bounds = centers.bbox()
+    track = None
+    result = None
+    for x in range(lo, hi, grid):
+        line = centers & db.Region(db.Box(x, bounds.bottom, x + 1, bounds.top))
+        for poly in line.each():
+            box = poly.bbox()
+            if box.bottom >= top:
+                y = -(-box.bottom // grid) * grid
+                start = (top - half) // grid * grid
+            else:
+                y = (box.top - 1) // grid * grid
+                start = -(-(bottom + half) // grid) * grid
+            if not box.bottom <= y < box.top:
+                continue
+            a, b = sorted((start, y))
+            if not (db.Region(db.Box(x, a, x + 1, b + 1)) - free).is_empty():
+                continue
+            direction = (x, y > start)
+            if track is not None and track != direction:
+                return None
+            track = direction
+            if result is None or b - a < result[3] - result[1] - 2 * half:
+                result = (x - half, a - half, x + half, b + half)
+    return result
+
+
+def group_escape_stems(engine, port, layers):
+    """Find narrow lower-metal approaches to interior redundant via sites."""
+    if (engine.via_redundancy <= 1 or 0 not in layers or 1 not in layers
+            or port.net in engine._rail_by_net or len(port.accesses) < 2):
+        return ()
+    if 0 not in engine._via_pad_half:
+        return ()
+    pad, upper = engine._via_pad_half[0]
+    bars = set()
+    for access in port.accesses:
+        if engine._tech.resolve_layer_to_gi(access.layer_key) != 0:
+            continue
+        atoms, stacks = engine._owned_terminal_stack_access(port.net, *access.xy_nm, 0)
+        if not stacks and len(atoms) == 1:
+            x, y, u, v = atoms[0].rect
+            if min(u - x, v - y) < 2 * pad < max(u - x, v - y):
+                bars.add(atoms[0].rect)
+    if not bars:
+        return ()
+    wires, vias = _build_conservative_free_regions(
+        engine, port.net, [0, 1], port.envelope_nm, static_only=True
+    )
+    half = engine._hw(port.net, 0)
+    x0, y0, x1, y1 = port.envelope_nm
+    if min(x1 - x0, y1 - y0) < 2 * max(pad, upper, half):
+        return ()
+    envelope = db.Box(x0, y0, x1 + 1, y1 + 1)
+    free = wires[0] & db.Region(envelope.enlarged(-half))
+    centers = vias[0] & db.Region(envelope.enlarged(-max(pad, upper)))
+    if centers.is_empty():
+        return ()
+    grid = max(1, int(engine._manufacturing_grid_nm))
+    stems = []
+    for rect in sorted(bars):
+        engine._watchdog_check(port.net, "group_escape_stem")
+        stem = _unique_straight_stem(rect, free, centers, half, pad, grid)
+        if stem is not None:
+            stems.append(stem)
+    return tuple(stems)
+
+
 def fast_planar_via_precheck(
     engine,
     starts: list,

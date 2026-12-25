@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import OrderedDict
+from contextlib import contextmanager
 from dataclasses import replace
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
@@ -1961,6 +1962,63 @@ class _GridlessGroupRouteMixin:
             return rows, frozenset()
         return preferred, next(iter(pockets.values()))
 
+    def _short_group_exit(self, port, rows, chosen, stems):
+        """Avoid a long run along a crowded face when the same pin can exit directly."""
+        if not stems or chosen[8] is None or chosen[7][2] != chosen[10][2]:
+            return chosen
+        x0, _, x1, _ = port.envelope_nm
+        axis = 0 if chosen[10][0] in (x0, x1) else 1
+        along = 1 - axis
+        face = chosen[10][axis]
+        pitch = 2 * max(self._via_pad_half_for(chosen[8])) + self._space[chosen[7][2]]
+        low, high = sorted((chosen[7][along], chosen[10][along]))
+        if abs(chosen[7][axis] - face) > pitch or high - low <= pitch or not any(
+            low < stem[along + 2] and stem[along] < high
+            and stem[axis] - 2 * pitch <= face <= stem[axis + 2] + 2 * pitch
+            for _, stem in stems
+        ):
+            return chosen
+        return min((
+            r for r in rows
+            if r[0] == chosen[0] and r[6] == chosen[6] and r[7][2] == chosen[7][2]
+            and r[10][2] == chosen[10][2] and r[10][axis] == chosen[10][axis]
+            and r[10][along] == r[7][along] and r[2] < chosen[2]
+        ), key=lambda r: (r[2], r), default=chosen)
+
+    @contextmanager
+    def _peer_stem_search(self, port, stems):
+        """Keep pending tracks out of the emitted book, even on cancellation."""
+        if not stems:
+            yield False
+            return
+        from copy import deepcopy
+        live = self._book
+        pitch = 2 * self._via_pad_half[0][0] + self._space[0]
+        nearby = [
+            rect for net, rect in stems if net != port.net and any(
+                not _base_rects_clear((*a.xy_nm, *a.xy_nm), rect, pitch)
+                for a in port.accesses
+            )
+        ]
+        if not nearby:
+            yield False
+            return
+        owner = "__clay_group_causal_reservation__"
+        if (owner in live.persistent or owner in self._net_half_w
+                or any(n == owner for table in (live.metal, live.via_pads)
+                       for items in table.values() for n, _ in items)
+                or any(n == owner for n, _, _ in live.cuts)):
+            yield False
+            return
+        trial = deepcopy(live)
+        trial.set_persistent(owner, {0: nearby}, [], {})
+        self._book = trial
+        try:
+            yield True
+        finally:
+            self._book = live
+            self._rebuild_metal_index()
+
     def _reserve_group_route_landings_once(
         self,
         contract: object,
@@ -2000,7 +2058,20 @@ class _GridlessGroupRouteMixin:
             contract, pins_by_net, net_nodes, net_node_pins,
         )
 
-        for port in ordered_ports:
+        from .planar_precheck import group_escape_stems
+
+        guides = {}
+        if self.via_redundancy > 1 and getattr(self, "_experimental_group_demand_guide", None) is None:
+            for peer in ordered_ports[1:]:
+                guides[peer.group, peer.net] = group_escape_stems(
+                    self, peer, net_layers[peer.net]
+                )
+        for ordinal, port in enumerate(ordered_ports):
+            stems = tuple(
+                (peer.net, rect)
+                for peer in ordered_ports[ordinal + 1:] if peer.group == port.group
+                for rect in guides.get((peer.group, peer.net), ())
+            )
             candidates = self._group_route_landing_candidates(
                 port, pin_nodes, net_layers, book, physical_layer_key,
                 external_target_rects,
@@ -2037,6 +2108,10 @@ class _GridlessGroupRouteMixin:
                     )
                 else:
                     chosen_landing_row = min(candidates)
+                    if not pocket:
+                        chosen_landing_row = self._short_group_exit(
+                            port, candidates, chosen_landing_row, stems
+                        )
             (
                 _kind_rank,
                 _portal_rank,
@@ -2191,14 +2266,29 @@ class _GridlessGroupRouteMixin:
                 if getattr(self, '_post_selection_observation', None) is not None:
                     from clay.layout.route.group_endpoint_observation import observe_selected
                     observe_selected(self, port, access, node, state, portal_node, interface_kind, book)
-                local_route = self._route_net(
-                    port.net,
-                    [row[0] for row in local_rows],
-                    list(net_layers[port.net]),
-                    [row[1] for row in local_rows],
-                    **({"boundary_escape": (via, pocket - {tuple(node)})}
-                       if via is not None and len(pocket) > 1 else {}),
-                )
+                def close_local():
+                    return self._route_net(
+                        port.net,
+                        [row[0] for row in local_rows],
+                        list(net_layers[port.net]),
+                        [row[1] for row in local_rows],
+                        **({"boundary_escape": (via, pocket - {tuple(node)})}
+                           if via is not None and len(pocket) > 1 else {}),
+                    )
+                with self._peer_stem_search(port, stems) as guided:
+                    local_route = close_local()
+                # The guide is not a proof of necessity. If the approach
+                # needs a bend, allow the ordinary search in the real book.
+                # Never restart a stopped search or reset its work counters.
+                failure = getattr(self, "_edge_fail", None)
+                if (guided and (local_route is None or not local_route.connected)
+                        and failure and failure[0] in (
+                            "static_disconnected", "symbolic_domain_incomplete",
+                            "candidate_source_union_unknown", "pin_access_no_state",
+                        )):
+                    self._watchdog_check(port.net, "group_escape_retry")
+                    self._edge_fail = None
+                    local_route = close_local()
             finally:
                 if getattr(self, '_post_selection_observation', None) is None:
                     for name, previous_scratch in previous_source_union_scratch.items():
