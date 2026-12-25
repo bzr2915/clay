@@ -1,0 +1,9 @@
+request,legal,exact,minimum_nm,decision,readback
+required_2,4,0,880,conflict,
+minimize_2,4,0,880,approximate,aAABBb
+required_4,12,4,0,exact,aAABBBBAAb
+minimize_4,12,4,0,exact,aAABBBBAAb
+required_6,40,0,880/3,conflict,
+minimize_6,40,0,880/3,approximate,aAABBBBAAAABBb
+required_8,140,16,0,exact,aAAAABBBBBBBBAAAAb
+minimize_8,140,16,0,exact,aAAAABBBBBBBBAAAAb
