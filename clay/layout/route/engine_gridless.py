@@ -3641,6 +3641,7 @@ class GridlessEngine(
     def _route_net(self, net: str, nodes: List[Tuple[int, int, int]],
                    lg: List[int],
                    node_pins: Optional[Sequence[Pin]] = None,
+                   *, boundary_escape=None,
                    ) -> Optional[_RoutedNet]:
         self._rebuild_metal_index()
         rn = _RoutedNet(name=net)
@@ -3664,7 +3665,37 @@ class GridlessEngine(
                 node_pins=pins,
                 endpoint_members=endpoint_members,
             )
-        edges = self._mst_edges(nodes)
+        landing = None
+        if boundary_escape is not None:
+            via, peers = boundary_escape
+            escape_baseline = getattr(self, "_active_group_route_union_baseline", None)
+            lower = (via.x, via.y, via.lo)
+            upper = (via.x, via.y, via.lo + 1)
+            if (not getattr(self, "_active_group_route_local_closure", False)
+                    or escape_baseline is None or escape_baseline.name != net
+                    or via not in escape_baseline.vias or upper not in nodes
+                    or via.lo not in lg or via.lo + 1 not in lg
+                    or self._authenticated_owned_book_metal(net, rn) is None):
+                raise ValueError("boundary escape requires a live persistent group landing")
+            self._require_policy_via(via)
+            # Pins trapped on the bottom layer join the actual bottom pad.
+            # The rest of the tree uses the original top landing and portal.
+            # Never search for a second cut through the reserved landing.
+            inside = [k for k, node in enumerate(nodes) if node in peers]
+            outside = [k for k, node in enumerate(nodes) if node not in peers]
+            if inside and lower not in nodes:
+                landing = via
+                inside.append(len(nodes))
+                nodes.append(lower)
+                pins.append(None)
+                endpoint_members.append(())
+                edges = [
+                    (indices[i], indices[j])
+                    for indices in (inside, outside)
+                    for i, j in self._mst_edges([nodes[k] for k in indices])
+                ]
+        if landing is None:
+            edges = self._mst_edges(nodes)
         bx0, by0, bx1, by1 = self._bounds
         trunk = self._trunk_gi.get(net, 0)
         # PER-PIN ACCESS STATES: each pin enters the graph at its seed-metal node
@@ -4718,7 +4749,7 @@ class GridlessEngine(
         # so the committed artwork SATISFIES the touch-or-clear obligation the
         # exact detector judges, instead of endlessly re-negotiating it.
         self._legalize_same_net(net, rn)
-        if regional_endpoint_materialized and getattr(self, "_active_group_route_local_closure", False):
+        if (regional_endpoint_materialized or landing is not None) and getattr(self, "_active_group_route_local_closure", False):
             from .source_junction_kernel import classify_candidate_source_junction
             status, repair = classify_candidate_source_junction(
                 self, net, _RoutedNet(name=net), rn.segs, rn.vias, lg,
@@ -4727,8 +4758,16 @@ class GridlessEngine(
             if status == "REPAIRED":
                 rn.segs, rn.vias = repair
             if status in {"NO_NEW_SOURCE_WIDTH", "REPAIRED"}:
+                probe_vias = rn.vias
+                if landing is not None:
+                    if (getattr(self, "_active_group_route_union_baseline", None) is not escape_baseline
+                            or landing not in escape_baseline.vias
+                            or self._authenticated_owned_book_metal(net, rn) is None):
+                        self._edge_fail = ("boundary_escape_landing_changed",)
+                        return None
+                    probe_vias = [*rn.vias, landing]
                 if any(not self._candidate_deck_connects_probes(
-                        net, rn.segs, rn.vias, (tuple(nodes[0]), tuple(node)), include_fixed=True
+                        net, rn.segs, probe_vias, (tuple(nodes[0]), tuple(node)), include_fixed=True
                 ) for node in nodes[1:]):
                     status = "UNKNOWN"
             if status not in {"NO_NEW_SOURCE_WIDTH", "REPAIRED"}:

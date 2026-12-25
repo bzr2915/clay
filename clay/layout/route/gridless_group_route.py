@@ -1884,6 +1884,83 @@ class _GridlessGroupRouteMixin:
         )
         return tuple(sorted(set(peers)))
 
+    def _group_boundary_escape_candidates(self, port, rows, layers):
+        """Give the one boundary landing to a pocket without an interior via.
+
+        This is a ranking hint only. A via in the original candidate set
+        has already passed the portal footprint and source contact checks.
+        All other pins still need a physical path to the chosen landing.
+        """
+        if self.via_redundancy <= 1 or len(port.accesses) < 2:
+            return rows, frozenset()
+        x0, y0, x1, y1 = port.envelope_nm
+        boundary = []
+        for row in rows:
+            via = row[8]
+            if via is None or row[0] != 1:
+                continue
+            half = max(self._via_pad_half_for(via))
+            if min(via.x - x0, x1 - via.x, via.y - y0, y1 - via.y) < half:
+                boundary.append(row)
+        if not boundary:
+            return rows, frozenset()
+
+        import klayout.db as db
+        from .planar_precheck import _build_conservative_free_regions
+
+        # No boundary stub is reserved yet. Compute interior reach with
+        # current occupancy, including persistent wires of earlier ports.
+        absent = object()
+        closure = getattr(self, "_active_group_route_local_closure", absent)
+        iface = getattr(self, "_active_group_route_local_interface", absent)
+        try:
+            self._active_group_route_local_closure = True
+            self._active_group_route_local_interface = (port.envelope_nm, (x0-1, y0-1, -1))
+            wires, vias = _build_conservative_free_regions(
+                self, port.net, list(layers), port.envelope_nm
+            )
+        finally:
+            for name, previous in (("_active_group_route_local_closure", closure),
+                                   ("_active_group_route_local_interface", iface)):
+                if previous is absent:
+                    self.__dict__.pop(name, None)
+                else:
+                    setattr(self, name, previous)
+
+        nodes = {row[6] for row in rows}
+        pockets = {}
+        for node in sorted(nodes):
+            self._watchdog_check(port.net, "group_boundary_escape")
+            gi = node[2]
+            if gi not in wires:
+                continue
+            atoms, fixed = self._owned_terminal_stack_access(port.net, *node)
+            if fixed or not atoms:
+                continue
+            seed = db.Region()
+            for atom in atoms:
+                seed.insert(db.Box(*atom.rect))
+            reach = wires[gi].interacting(seed)
+            if reach.is_empty() or any(
+                lo in vias and not (reach & vias[lo]).is_empty()
+                for lo in (gi - 1, gi)
+            ):
+                continue
+            members = frozenset(
+                other for other in nodes if other[2] == gi and any(
+                    not reach.interacting(db.Region(db.Box(*a.rect))).is_empty()
+                    for a in self._owned_terminal_component(port.net, *other)
+                )
+            )
+            if node in members and len(members) < len(nodes):
+                pockets[node] = members
+        if not pockets or len(set(pockets.values())) != 1:
+            return rows, frozenset()
+        preferred = [row for row in boundary if row[6] in pockets]
+        if not preferred:
+            return rows, frozenset()
+        return preferred, next(iter(pockets.values()))
+
     def _reserve_group_route_landings_once(
         self,
         contract: object,
@@ -1928,6 +2005,7 @@ class _GridlessGroupRouteMixin:
                 port, pin_nodes, net_layers, book, physical_layer_key,
                 external_target_rects,
             )
+            pocket = frozenset()
             if (
                 getattr(self, "_experimental_group_demand_guide", None) is not None
             ):
@@ -1935,6 +2013,9 @@ class _GridlessGroupRouteMixin:
                     port, candidates, book, landings
                 )
             else:
+                candidates, pocket = self._group_boundary_escape_candidates(
+                    port, candidates, net_layers[port.net]
+                )
                 pref_gi = self._preferred_portal_gi(
                     port, set(int(v) for v in net_layers.get(port.net, ()))
                 )
@@ -2115,6 +2196,8 @@ class _GridlessGroupRouteMixin:
                     [row[0] for row in local_rows],
                     list(net_layers[port.net]),
                     [row[1] for row in local_rows],
+                    **({"boundary_escape": (via, pocket - {tuple(node)})}
+                       if via is not None and len(pocket) > 1 else {}),
                 )
             finally:
                 if getattr(self, '_post_selection_observation', None) is None:
